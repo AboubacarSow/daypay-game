@@ -1,2 +1,2 @@
-######DAYPAY
-![Akış Şemamız](Readmess/Akısseması.png)
+## DAYPAY
+![Akış Şemamız](Readmess/AkısSeması.png)
