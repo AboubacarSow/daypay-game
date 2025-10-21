@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem.XR;
 
 public class MouvementStateManager : MonoBehaviour
 {
@@ -14,15 +15,30 @@ public class MouvementStateManager : MonoBehaviour
     public float walkSpeed = 3, walkBackSpeed = 2;
     public float runSpeed = 7, runBackSpeed = 5;
     public float crouchSpeed = 2, crouchBackSpeed = 1;
+
+    public float CrossFadeDuration = 0.1f;
+    #endregion
+
+    #region Mouvement Params
+    [HideInInspector] public string Walking = "Walking";
+    [HideInInspector]public string Running = "Running";
+    [HideInInspector]public string Crouching = "Crouching";
+    [HideInInspector]public string Idle = "Idle";
+    [HideInInspector]public string Jump = "Jump";
+    [HideInInspector]public string Grounded = "Grounded";
+    [HideInInspector] public string FreeFall = "FreeFall";
     #endregion
 
     #region Ground and Gravity
-    [Header("Gravity and Groud")]
+    [Header("PlayerGravity and Groud")]
     [SerializeField] float groundYOffSet;
     [SerializeField] LayerMask groundMask;
-    [SerializeField] float gravity = -9.81f;
-    Vector3 velocity;
+    public float PlayerGravity = -10f;
+    public Vector3 Velocity;
     Vector3 spherePosition;
+
+    public float JumpForce = 10f;
+    [HideInInspector] public string JUMP_SPEED_PARAMS = "JLSpeed";
     #endregion
 
     #region Controller
@@ -31,10 +47,21 @@ public class MouvementStateManager : MonoBehaviour
 
     #region States
     MouvementBaseState CurrentState;
+    public MouvementBaseState PreviousState;
     public IdleState IdleState = new();
     public WalkState WalkState = new();
     public RunState RunState = new();
     public CrouchState CrouchState = new();
+
+    public InAirState InAirState = new();
+    public FreeFallState FreeFallState = new();  
+    public JumpState JumpStartState = new();
+    #endregion
+
+
+    #region Audio Settings
+    public AudioClip[] FootstepAudioClips;
+    [Range(0, 1)] public float FootstepAudioVolume = 0.5f;
     #endregion
 
     [HideInInspector] public Animator Animator;
@@ -44,7 +71,6 @@ public class MouvementStateManager : MonoBehaviour
         Animator=GetComponentInChildren<Animator>();
         //The game starts at Idle State
         SwitchState(IdleState);
-        Debug.Log("We hit the Idle state");
     }
 
     void Update()
@@ -58,6 +84,7 @@ public class MouvementStateManager : MonoBehaviour
 
     public void SwitchState(MouvementBaseState state)
     {
+        PreviousState = CurrentState;
         CurrentState?.ExitState(this);
         CurrentState = state;
         CurrentState.EnterState(this);
@@ -100,22 +127,34 @@ public class MouvementStateManager : MonoBehaviour
         Controller.Move(currentSpeed*Time.deltaTime * direction.normalized);
     }
 
-    bool IsGrounded()
+    public bool IsGrounded()
     {
         spherePosition = new Vector3(transform.position.x, transform.position.y - groundYOffSet, transform.position.z);
-        if (Physics.CheckSphere(spherePosition, Controller.radius - 0.05f, groundMask)) return true;
-        return false;
+        return (Physics.CheckSphere(spherePosition, Controller.radius - 0.05f, groundMask));
+   
     }
     void  Gravity()
     {
-        if (!IsGrounded()) velocity.y += gravity * Time.deltaTime;
-        else if (velocity.y < 0) velocity.y = -2;
+        if (!IsGrounded()) Velocity.y += PlayerGravity * Time.deltaTime;
+        else if (Velocity.y < 0) Velocity.y = -2;
 
-        Controller.Move(velocity * Time.deltaTime);
+        Controller.Move(Velocity * Time.deltaTime);
     }
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(spherePosition, Controller.radius - 0.05f);
+    }
+
+    private void OnFootstep(AnimationEvent animationEvent)
+    {
+        if (animationEvent.animatorClipInfo.weight > 0.5f)
+        {
+            if (FootstepAudioClips.Length > 0)
+            {
+                var index = Random.Range(0, FootstepAudioClips.Length);
+                AudioSource.PlayClipAtPoint(FootstepAudioClips[index], transform.TransformPoint(Controller.center), FootstepAudioVolume);
+            }
+        }
     }
 }
