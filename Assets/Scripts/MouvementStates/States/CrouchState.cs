@@ -4,14 +4,16 @@ public class CrouchState : MouvementBaseState
 {
     public override void EnterState(MouvementStateManager mouvement)
     {
-        mouvement.Animator.SetBool("Crouching", true);
+        mouvement.Animator.CrossFade(mouvement.Crouching, mouvement.CrossFadeDuration);
+        mouvement.Animator.SetBool(mouvement.Crouching, true);
     }
 
     public override void UpdateState(MouvementStateManager mouvement)
     {
-        if (Input.GetKeyDown(KeyCode.LeftShift))
+        if (Input.GetKey(KeyCode.LeftShift))
         {
             mouvement.SwitchState(mouvement.RunState);
+            return;
         }
 
         if (Input.GetKeyUp(KeyCode.C))
@@ -24,12 +26,14 @@ public class CrouchState : MouvementBaseState
             {
                 mouvement.SwitchState(mouvement.WalkState);
             }
+
+            return;
         }
         if (mouvement.verticalInput < 0) mouvement.currentSpeed = mouvement.crouchBackSpeed;
         else mouvement.currentSpeed = mouvement.crouchSpeed;
     }
     public override void ExitState(MouvementStateManager mouvement)
     {
-        mouvement.Animator.SetBool("Crouching", false);
+        mouvement.Animator.SetBool(mouvement.Crouching, false);
     }
 }
