@@ -38,7 +38,7 @@ public class Teleport : MonoBehaviour
     {
         if (destination == null)
         {
-            Debug.LogError("[Teleport] 'destination' atanmadı.", this);
+            Debug.LogError("[Teleport]: 'destination' atanmadı.", this);
         }
     }
 
