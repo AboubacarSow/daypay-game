@@ -191,6 +191,37 @@ Transform:
   - {fileID: 1656784847}
   m_Father: {fileID: 1274409607}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1005577628
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1005577629}
+  m_Layer: 0
+  m_Name: StartPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1005577629
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1005577628}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 141.4, y: 3.04, z: 123.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1130695240
 GameObject:
   m_ObjectHideFlags: 0
@@ -326,9 +357,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2046483705637762837, guid: ab4d932bd6ccec348a019b2909016c08, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.28
+      objectReference: {fileID: 0}
+    - target: {fileID: 2046483705637762837, guid: ab4d932bd6ccec348a019b2909016c08, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.79
+      objectReference: {fileID: 0}
     - target: {fileID: 3343798058412332528, guid: ab4d932bd6ccec348a019b2909016c08, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 130
       objectReference: {fileID: 0}
     - target: {fileID: 3343798058412332528, guid: ab4d932bd6ccec348a019b2909016c08, type: 3}
       propertyPath: m_LocalPosition.y
@@ -390,7 +429,7 @@ GameObject:
   - component: {fileID: 1274409611}
   m_Layer: 6
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -404,7 +443,7 @@ Transform:
   m_GameObject: {fileID: 1274409603}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.84, y: 2.31, z: 5.049}
+  m_LocalPosition: {x: 105, y: 0.66, z: 11.13}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -435,11 +474,22 @@ MonoBehaviour:
   runBackSpeed: 5
   crouchSpeed: 2
   crouchBackSpeed: 1
+  CrossFadeDuration: 0.1
+  Walking: Walking
+  Running: Running
+  Crouching: Crouching
+  Idle: Idle
+  Jump: Jump
+  Grounded: Grounded
+  FreeFall: FreeFall
   groundYOffSet: 0.6
   groundMask:
     serializedVersion: 2
     m_Bits: 8
-  gravity: -9.81
+  PlayerGravity: -10
+  Velocity: {x: 0, y: 0, z: 0}
+  JumpForce: 10
+  JUMP_SPEED_PARAMS: JLSpeed
   FootstepAudioClips:
   - {fileID: 8300000, guid: 72f526a6a9890f643a88e85a61c86c8a, type: 3}
   - {fileID: 8300000, guid: 85016e0f2b01da248b9663dd49a161b0, type: 3}
@@ -450,6 +500,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 29841e7d5bbfb5b419c9ad16ca8bc4c1, type: 3}
   - {fileID: 8300000, guid: 29841e7d5bbfb5b419c9ad16ca8bc4c1, type: 3}
   FootstepAudioVolume: 0.5
+  StartPoint: {fileID: 1005577629}
   Animator: {fileID: 0}
 --- !u!143 &1274409609
 CharacterController:
@@ -618,8 +669,8 @@ Transform:
   m_GameObject: {fileID: 1504073200}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 500}
-  m_LocalScale: {x: 100, y: 1, z: 100}
+  m_LocalPosition: {x: 95, y: 0, z: 87}
+  m_LocalScale: {x: 25, y: 1, z: 25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -812,7 +863,7 @@ Transform:
   m_GameObject: {fileID: 1808073408}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.84, y: 3.49, z: 1.0489998}
+  m_LocalPosition: {x: 105, y: 1.84, z: 7.13}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -975,3 +1026,4 @@ SceneRoots:
   - {fileID: 1504073204}
   - {fileID: 1203372236}
   - {fileID: 1274409607}
+  - {fileID: 1005577629}
