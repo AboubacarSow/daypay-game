@@ -23,6 +23,7 @@
 *.opendb
 *.VC.db
 *.vs/
+*.vscode/
 
 # Asset Store
 Assets/AssetStoreTools*

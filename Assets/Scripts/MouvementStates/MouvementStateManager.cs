@@ -63,11 +63,12 @@ public class MouvementStateManager : MonoBehaviour
     public AudioClip[] FootstepAudioClips;
     [Range(0, 1)] public float FootstepAudioVolume = 0.5f;
     #endregion
-
+    [SerializeField] Transform StartPoint;
     [HideInInspector] public Animator Animator;
     void Start()
     {
         Controller=GetComponent<CharacterController>();
+        Controller.transform.position=StartPoint.position;
         Animator=GetComponentInChildren<Animator>();
         //The game starts at Idle State
         SwitchState(IdleState);
