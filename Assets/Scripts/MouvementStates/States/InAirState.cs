@@ -2,7 +2,6 @@ public class InAirState : MouvementBaseState
 {
     public override void EnterState(MouvementStateManager mouvement)
     {
-        mouvement.SetJumpSpeed(mouvement);
         mouvement.Animator.CrossFade(mouvement.FreeFall, mouvement.CrossFadeDuration);
         mouvement.Animator.SetBool(mouvement.FreeFall,true);
     }
