@@ -5,6 +5,7 @@ public class AimState : AimBaseState
     public override void EnterState(AimStateManager AimManager)
     {
         AimManager.Animator.SetBool(AimManager.AimID, AimManager.Input.aim);
+        AimManager.CurrentFOV = AimManager.AdFOV;
     }
     public override void UpdateState(AimStateManager AimManager)
     {

@@ -5,6 +5,7 @@ public class HipFireState : AimBaseState
     public override void EnterState(AimStateManager aimStateManager)
     {
         aimStateManager.Animator.SetBool(aimStateManager.AimID,aimStateManager.Input.aim);
+        aimStateManager.CurrentFOV = aimStateManager.HipFov;
     }
 
     public override void ExitState(AimStateManager aimStateManager)
