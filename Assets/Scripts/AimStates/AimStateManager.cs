@@ -20,8 +20,19 @@ public class AimStateManager : MonoBehaviour
 
     [SerializeField]LayerMask AimMask;
 
+
+    [SerializeField] CinemachineVirtualCamera Camera;
+
+    public float CurrentFOV;
+    private float FOVSmoothSpeed = 10f;
+    public float HipFov;
+    public float AdFOV=30f;
+
+
     void Start()
     {
+        HipFov = Camera.m_Lens.FieldOfView;
+        CurrentFOV = HipFov;
         Animator= GetComponent<Animator>();
         Input = GetComponent<StarterAssetsInputs>();
         HasAnimator = TryGetComponent(out Animator);
@@ -32,6 +43,26 @@ public class AimStateManager : MonoBehaviour
     
     void Update()
     {
+        if (Input.aim)
+        {
+            CurrentFOV = AdFOV;
+        }
+        else
+        {
+            CurrentFOV = HipFov;
+        }
+        if (Camera == null)
+        {
+            Debug.LogError("Main Camera not found!");
+            return;
+        }
+        Debug.Log("[Main Camera found!]");
+
+        Camera.m_Lens.FieldOfView = Mathf
+                .Lerp(Camera.m_Lens.FieldOfView, CurrentFOV, FOVSmoothSpeed * Time.deltaTime);
+        Debug.Log($"[Camera FOV value]: [{Camera.m_Lens.FieldOfView}]");
+        Debug.Log($"[CurrentFOV]: [{CurrentFOV}]");
+        Debug.Log($"[HipValue value]: [{HipFov}]"); 
         CurrentState.UpdateState(this);
     }
 
