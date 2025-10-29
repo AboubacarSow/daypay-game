@@ -19,7 +19,7 @@ public class MainMenuUI : MonoBehaviour
 
         startBtn.clicked += () =>
         {
-            _gameManager.LoadScene(nameof(SceneName.Level_1));
+            _gameManager.LoadScene(nameof(Scenes.Level_1));
         };
     }
 }
