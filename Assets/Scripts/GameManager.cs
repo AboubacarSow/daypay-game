@@ -8,7 +8,7 @@ using System.Collections; // ADDED
 
 public class GameManager : MonoBehaviour
 {
-    private Player _player;
+    private SpinnerPlayer _player;
     private GameObject _playerStart;
 
     private bool _isBankRobbed;
@@ -23,10 +23,6 @@ public class GameManager : MonoBehaviour
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
-    }
-
-    private void Start()
-    {
     }
 
     public void LoadScene(string sceneName)
@@ -45,21 +41,21 @@ public class GameManager : MonoBehaviour
             return;
         }        
         
-        if (SceneManager.GetActiveScene().name == nameof(SceneName.Level_2))
+        if (SceneManager.GetActiveScene().name == nameof(Scenes.Level_2))
         {
             Destroy(_player.gameObject);
             Destroy(gameObject);
             
-            LoadScene(nameof(SceneName.MainMenu));
+            LoadScene(nameof(Scenes.MainMenu));
 
             return;
         }
     }
     
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, LoadSceneMode mode)
     {
         if (_player == null)
-            _player = FindFirstObjectByType<Player>();
+            _player = FindFirstObjectByType<SpinnerPlayer>();
 
         // Sahne objeleri yerleşsin diye coroutine ile spawn yap
         StartCoroutine(PlacePlayerStartRoutine());
@@ -71,7 +67,7 @@ public class GameManager : MonoBehaviour
     private void ToPlayerStart()
     {
         if (_player == null)
-            _player = FindFirstObjectByType<Player>();
+            _player = FindFirstObjectByType<SpinnerPlayer>();
         if (_player == null) return;
 
         // 1) Önce sahneye özel ad: "<SceneName>_PlayerStart" (örn: "Level2_PlayerStart")
@@ -130,7 +126,7 @@ public class GameManager : MonoBehaviour
 
     private static string GetHierarchyPath(Transform t)
     {
-        System.Text.StringBuilder sb = new System.Text.StringBuilder(t.name);
+        System.Text.StringBuilder sb = new(t.name);
         while (t.parent != null) { t = t.parent; sb.Insert(0, t.name + "/"); }
         return sb.ToString();
     }
@@ -152,7 +148,7 @@ public class GameManager : MonoBehaviour
         yield return null;
 
         if (_player == null)
-            _player = FindFirstObjectByType<Player>();
+            _player = FindFirstObjectByType<SpinnerPlayer>();
         if (_player == null) yield break;
 
         // Seçim: <SceneName>_PlayerStart -> tek "PlayerStart" -> deterministik seçim
