@@ -13,7 +13,6 @@ public class GameManager : MonoBehaviour
 
     private bool _isBankRobbed;
 
-    // EKLENDİ: Bank.cs'in kullandığı özellik (uyumluluk için)
     public bool IsBankRobbed
     {
         get => _isBankRobbed;
@@ -137,11 +136,18 @@ public class GameManager : MonoBehaviour
 
     public void EnablePortal()
     {
-        Teleport teleport = FindFirstObjectByType<Teleport>(FindObjectsInactive.Include);
-
-        if (teleport != null)
+        Debug.Log("[GameManager] EnablePortal çağrıldı!");
+        
+        // Portal objesini bul ve aktif et
+        var portal = GameObject.Find("Portal");
+        if (portal != null)
         {
-            teleport.transform.parent.gameObject.SetActive(true); 
+            portal.SetActive(true);
+            Debug.Log("[GameManager] Portal aktif edildi.");
+        }
+        else
+        {
+            Debug.LogWarning("[GameManager] Portal objesi bulunamadı!");
         }
     }
 
