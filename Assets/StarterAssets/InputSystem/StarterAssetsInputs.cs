@@ -14,6 +14,7 @@ namespace StarterAssets
 		public bool sprint;
         public bool aim;  // 👈 Ajouté
 		public bool rob;
+		public bool shoot;
 
 
         [Header("Movement Settings")]
@@ -48,6 +49,8 @@ namespace StarterAssets
 		}
         public void OnAim(InputValue value) => AimInput(value.isPressed);
         public void OnRob(InputValue value) => RobInput(value.isPressed);
+
+		public void OnShoot(InputValue value) => ShootInput(value.isPressed);
 #endif
 
 
@@ -82,6 +85,11 @@ namespace StarterAssets
 
         }
 
+
+		public void ShootInput(bool newShoot)
+		{
+			shoot= newShoot;	
+		}
 
         private void OnApplicationFocus(bool hasFocus)
 		{
