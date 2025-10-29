@@ -1,43 +1,84 @@
 using Cinemachine;
+using JetBrains.Annotations;
+using StarterAssets;
 using UnityEngine;
-
 public class AimStateManager : MonoBehaviour
 {
 
-    #region Mouse
-    [SerializeField] float mouseSensitivity = 1f;
-    //[SerializeField] bool lockCursor = true;
-    #endregion
+    //[SerializeField] Transform AimPosition;
 
-    public Transform CameraFollowPos;
-    #region Limits
-    private float pitchMin = -42f;
-    private float pitchMax = 20f;
+    public AimBaseState CurrentState;
+    
+    public AimState AimState = new();
+    public HipFireState HipState = new();
+    public StarterAssetsInputs Input;
+    [HideInInspector] public Animator Animator;
+    public bool HasAnimator;
 
-    // -42 ;15
-    private float yawMin = 180f;
-    private float yawMax = -180f;
-    #endregion
+    public int AimID;
+    //public int HipFireID;
 
-    #region Pitch and Yaw 
-    float yaw, pitch;
-    //[SerializeField] bool useDeltaTiming = true;
-    #endregion
+    [SerializeField]LayerMask AimMask;
+
+
+    [SerializeField] CinemachineVirtualCamera Camera;
+
+    public float CurrentFOV;
+    private float FOVSmoothSpeed = 10f;
+    public float HipFov;
+    public float AdFOV=30f;
+
+
     void Start()
     {
-        
-    }
+        HipFov = Camera.m_Lens.FieldOfView;
+        CurrentFOV = HipFov;
+        Animator= GetComponent<Animator>();
+        Input = GetComponent<StarterAssetsInputs>();
+        HasAnimator = TryGetComponent(out Animator);
+        AssignAnimationIDs();
 
+        SwitchState(HipState);
+    }
+    
     void Update()
     {
-        yaw += Input.GetAxis("Mouse X") * mouseSensitivity;
-        pitch -= Input.GetAxis("Mouse Y") * mouseSensitivity;
-        pitch = Mathf.Clamp(pitch, pitchMin, pitchMax);
+        if (Input.aim)
+        {
+            CurrentFOV = AdFOV;
+        }
+        else
+        {
+            CurrentFOV = HipFov;
+        }
+        if (Camera == null)
+        {
+            Debug.LogError("Main Camera not found!");
+            return;
+        }
+        Debug.Log("[Main Camera found!]");
+
+        Camera.m_Lens.FieldOfView = Mathf
+                .Lerp(Camera.m_Lens.FieldOfView, CurrentFOV, FOVSmoothSpeed * Time.deltaTime);
+        Debug.Log($"[Camera FOV value]: [{Camera.m_Lens.FieldOfView}]");
+        Debug.Log($"[CurrentFOV]: [{CurrentFOV}]");
+        Debug.Log($"[HipValue value]: [{HipFov}]"); 
+        CurrentState.UpdateState(this);
     }
 
-    private void LateUpdate()
+    
+
+    public void SwitchState(AimBaseState state)
     {
-        CameraFollowPos.localEulerAngles = new Vector3(pitch, CameraFollowPos.localEulerAngles.y, CameraFollowPos.localEulerAngles.z);
-        transform.eulerAngles = new Vector3(transform.eulerAngles.x, yaw, transform.eulerAngles.z);
+        CurrentState?.ExitState(this);
+        CurrentState = state;
+        CurrentState.EnterState(this);
+    }
+
+
+    private void AssignAnimationIDs()
+    {
+        AimID = Animator.StringToHash("Aiming");
     }
 }
+
