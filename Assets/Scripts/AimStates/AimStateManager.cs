@@ -7,11 +7,11 @@ public class AimStateManager : MonoBehaviour
 
     //[SerializeField] Transform AimPosition;
 
-    public AimBaseState CurrentState;
+    [HideInInspector] public AimBaseState CurrentState;
     
-    public AimState AimState = new();
-    public HipFireState HipState = new();
-    public StarterAssetsInputs Input;
+    [HideInInspector] public AimState AimState = new();
+    [HideInInspector] public HipFireState HipState = new();
+    [HideInInspector] public StarterAssetsInputs Input;
     [HideInInspector] public Animator Animator;
     public bool HasAnimator;
 
@@ -24,13 +24,17 @@ public class AimStateManager : MonoBehaviour
     [SerializeField] CinemachineVirtualCamera Camera;
 
     public float CurrentFOV;
-    private float FOVSmoothSpeed = 10f;
+    private readonly float FOVSmoothSpeed = 10f;
     public float HipFov;
-    public float AdFOV=30f;
+    public float AdFOV=25f;
+
+
+    [SerializeField] GameObject Crosshair;
 
 
     void Start()
     {
+        Crosshair.SetActive(false);
         HipFov = Camera.m_Lens.FieldOfView;
         CurrentFOV = HipFov;
         Animator= GetComponent<Animator>();
@@ -53,16 +57,11 @@ public class AimStateManager : MonoBehaviour
         }
         if (Camera == null)
         {
-            Debug.LogError("Main Camera not found!");
             return;
         }
-        Debug.Log("[Main Camera found!]");
 
         Camera.m_Lens.FieldOfView = Mathf
                 .Lerp(Camera.m_Lens.FieldOfView, CurrentFOV, FOVSmoothSpeed * Time.deltaTime);
-        Debug.Log($"[Camera FOV value]: [{Camera.m_Lens.FieldOfView}]");
-        Debug.Log($"[CurrentFOV]: [{CurrentFOV}]");
-        Debug.Log($"[HipValue value]: [{HipFov}]"); 
         CurrentState.UpdateState(this);
     }
 
@@ -72,6 +71,10 @@ public class AimStateManager : MonoBehaviour
     {
         CurrentState?.ExitState(this);
         CurrentState = state;
+        if(CurrentState==HipState)
+            Crosshair.SetActive(false);
+        else
+            Crosshair.SetActive(true);
         CurrentState.EnterState(this);
     }
 

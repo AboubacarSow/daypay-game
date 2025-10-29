@@ -2,20 +2,19 @@ using UnityEngine;
 
 public class AimState : AimBaseState
 {
-    public override void EnterState(AimStateManager AimManager)
+    public override void EnterState(AimStateManager aimStateManager)
     {
-        AimManager.Animator.SetBool(AimManager.AimID, AimManager.Input.aim);
-        AimManager.CurrentFOV = AimManager.AdFOV;
+        aimStateManager.Animator.SetBool(aimStateManager.AimID, aimStateManager.Input.aim);
+        aimStateManager.CurrentFOV = aimStateManager.AdFOV;
     }
     public override void UpdateState(AimStateManager AimManager)
     {
         if (!AimManager.Input.aim && AimManager.CurrentState == AimManager.AimState)
         {
             AimManager.SwitchState(AimManager.HipState);
-            Debug.Log("[HipState entered]");
             return;
         }
-        Debug.Log("[Still on AimState]");
+        
 
 
     }

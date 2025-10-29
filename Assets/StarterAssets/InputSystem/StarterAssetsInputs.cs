@@ -13,6 +13,7 @@ namespace StarterAssets
 		public bool jump;
 		public bool sprint;
         public bool aim;  // 👈 Ajouté
+		public bool rob;
 
 
         [Header("Movement Settings")]
@@ -46,6 +47,7 @@ namespace StarterAssets
 			SprintInput(value.isPressed);
 		}
         public void OnAim(InputValue value) => AimInput(value.isPressed);
+        public void OnRob(InputValue value) => RobInput(value.isPressed);
 #endif
 
 
@@ -72,7 +74,11 @@ namespace StarterAssets
         public void AimInput(bool newAimState)
 		{
 			aim= newAimState;
-            Debug.Log("AIM INPUT: " + aim);
+
+        }
+        public void RobInput(bool newRobState)
+        {
+            rob = newRobState;
 
         }
 
