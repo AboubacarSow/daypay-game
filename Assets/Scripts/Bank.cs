@@ -13,13 +13,13 @@ public class Bank : MonoBehaviour
     [SerializeField] private float _robberyDuration = 5f;
     [SerializeField] private string _robberyAnimParam = "Robbery"; // boşlukları kaldırdım — "   " YANLIŞ!
 
-    private Player _player;
+    private SpinnerPlayer _player;
     private bool _isRobbing;
     private bool _canRob;
 
     void Start()
     {
-        _player = FindFirstObjectByType<Player>();
+        _player = FindFirstObjectByType<SpinnerPlayer>();
         if (_player == null)
         {
             Debug.LogError("[Bank] Player bulunamadı! Sahnede Player script'li obje olmalı.");
