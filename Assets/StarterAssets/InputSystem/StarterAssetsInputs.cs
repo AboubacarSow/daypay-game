@@ -98,6 +98,11 @@ namespace StarterAssets
 
 		private void SetCursorState(bool newState)
 		{
+			if (aim)
+			{
+				Cursor.lockState = CursorLockMode.None;
+				return;
+			}
 			Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
 		}
 	}
