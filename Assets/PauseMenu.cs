@@ -49,4 +49,14 @@ public class PauseMenu : MonoBehaviour
         pauseMenuUI.SetActive(true);
         GameIsPaused = true;
     }
+
+    public void LoadMenu()
+    {
+        Debug.Log("Loading menu...");
+    }
+
+    public void Quit()
+    {
+        Debug.Log("Quiting the game...");
+    }
 }
