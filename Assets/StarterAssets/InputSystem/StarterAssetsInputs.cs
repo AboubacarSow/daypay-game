@@ -13,6 +13,8 @@ namespace StarterAssets
 		public bool jump;
 		public bool sprint;
         public bool aim;  // 👈 Ajouté
+		public bool rob;
+		public bool shoot;
 
 
         [Header("Movement Settings")]
@@ -46,6 +48,9 @@ namespace StarterAssets
 			SprintInput(value.isPressed);
 		}
         public void OnAim(InputValue value) => AimInput(value.isPressed);
+        public void OnRob(InputValue value) => RobInput(value.isPressed);
+
+		public void OnShoot(InputValue value) => ShootInput(value.isPressed);
 #endif
 
 
@@ -72,10 +77,19 @@ namespace StarterAssets
         public void AimInput(bool newAimState)
 		{
 			aim= newAimState;
-            Debug.Log("AIM INPUT: " + aim);
+
+        }
+        public void RobInput(bool newRobState)
+        {
+            rob = newRobState;
 
         }
 
+
+		public void ShootInput(bool newShoot)
+		{
+			shoot= newShoot;	
+		}
 
         private void OnApplicationFocus(bool hasFocus)
 		{
@@ -84,6 +98,11 @@ namespace StarterAssets
 
 		private void SetCursorState(bool newState)
 		{
+			if (aim)
+			{
+				Cursor.lockState = CursorLockMode.None;
+				return;
+			}
 			Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
 		}
 	}

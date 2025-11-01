@@ -14,15 +14,10 @@ public class HipFireState : AimBaseState
 
     public override void UpdateState(AimStateManager AimManager)
     {
-        if (!AimManager.Input.aim && AimManager.CurrentState != AimManager.HipState)
-        {
-            AimManager.SwitchState(AimManager.HipState);
-            Debug.Log("[HipState entered]");
-        }
-        else if(AimManager.Input.aim && AimManager.CurrentState != AimManager.AimState)
+     
+        if (AimManager.Input.aim && AimManager.CurrentState != AimManager.AimState)
         {
             AimManager.SwitchState(AimManager.AimState);
-            Debug.Log("[AimState entered]");
 
         }
 
