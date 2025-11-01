@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro.Examples;
+using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -50,13 +51,9 @@ public class PauseMenu : MonoBehaviour
         GameIsPaused = true;
     }
 
-    public void LoadMenu()
-    {
-        Debug.Log("Loading menu...");
-    }
-
     public void Quit()
     {
         Debug.Log("Quiting the game...");
+        Application.Quit();
     }
 }
