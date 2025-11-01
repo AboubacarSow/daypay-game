@@ -30,9 +30,9 @@ public class PlayerShootingManager : MonoBehaviour
     {
         if(_input.aim && _input.shoot)
         {
-            Instantiate(MuzzleFlash,MuzzleSpawn.position,MuzzleSpawn.rotation);
             playerAudio.clip = SingleShoot;
             playerAudio.Play();
+            Instantiate(MuzzleFlash,MuzzleSpawn.position,MuzzleSpawn.rotation);
             Fire();   
         }
     }
