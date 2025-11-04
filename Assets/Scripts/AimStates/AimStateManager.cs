@@ -85,3 +85,4 @@ public class AimStateManager : MonoBehaviour
         AimID = Animator.StringToHash("Aiming");
     }
 }
+
