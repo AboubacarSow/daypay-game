@@ -1,4 +1,4 @@
-using Cinemachine;
+using Unity.Cinemachine;
 using JetBrains.Annotations;
 using StarterAssets;
 using UnityEngine;
@@ -21,7 +21,7 @@ public class AimStateManager : MonoBehaviour
     [SerializeField]LayerMask AimMask;
 
 
-    [SerializeField] CinemachineVirtualCamera Camera;
+    [SerializeField][System.Obsolete] CinemachineVirtualCamera Camera;
 
     public float CurrentFOV;
     private readonly float FOVSmoothSpeed = 10f;
@@ -44,7 +44,8 @@ public class AimStateManager : MonoBehaviour
 
         SwitchState(HipState);
     }
-    
+
+    [System.Obsolete]
     void Update()
     {
         if (Input.aim)
@@ -84,4 +85,3 @@ public class AimStateManager : MonoBehaviour
         AimID = Animator.StringToHash("Aiming");
     }
 }
-
