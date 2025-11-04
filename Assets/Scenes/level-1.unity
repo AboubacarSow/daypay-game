@@ -425,7 +425,6 @@ GameObject:
   - component: {fileID: 1274409607}
   - component: {fileID: 1274409609}
   - component: {fileID: 1274409608}
-  - component: {fileID: 1274409610}
   - component: {fileID: 1274409611}
   m_Layer: 6
   m_Name: Player
@@ -527,20 +526,6 @@ CharacterController:
   m_SkinWidth: 0.0001
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.9, z: 0}
---- !u!114 &1274409610
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1274409603}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 96dad043f2d04ef4bb1bc32f96d8451e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AimStateManager
-  mouseSensitivity: 1
-  CameraFollowPos: {fileID: 1614122840}
 --- !u!95 &1274409611
 Animator:
   serializedVersion: 7
