@@ -199,7 +199,11 @@
       }
     },
     "com.unity.splines": {
+<<<<<<< HEAD
       "version": "2.8.1",
+=======
+      "version": "2.8.2",
+>>>>>>> b379f4af497f9cc104517f3bd6c293015c083169
       "depth": 1,
       "source": "registry",
       "dependencies": {

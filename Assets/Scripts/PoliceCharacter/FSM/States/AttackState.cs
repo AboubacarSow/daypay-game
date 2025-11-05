@@ -11,7 +11,7 @@ namespace PoliceCharacter.FSM.States
         public override void EnterState(EnemyAiStateManager stateManager)
         {
             stateManager.Agent.enabled = false;
-            //stateManager.MinionCol.enabled = true;
+            stateManager.MinionCol.enabled = true;
             stateManager.Animator.CrossFade("Attack", 0.1f);
             stateManager.transform.LookAt(stateManager.LookAt);
             Debug.Log("Attack state hitted");
@@ -21,7 +21,7 @@ namespace PoliceCharacter.FSM.States
         public override void ExitState(EnemyAiStateManager stateManager)
         {
             stateManager.Agent.enabled = true;
-            //stateManager.MinionCol.enabled= false;  
+            stateManager.MinionCol.enabled= false;  
 
         }
 

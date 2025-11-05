@@ -29,7 +29,7 @@ namespace PoliceCharacter.FSM
         public float AttackRange = 1.2f;
         public Transform LookAt;
         [HideInInspector] public float distanceToPlayer;
-        //public Collider MinionCol;
+        public Collider MinionCol;
 
         void Start()
         {
