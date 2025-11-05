@@ -7,6 +7,7 @@ TagManager:
   - CinemachineTarget
   - PlayerSpawn
   - Stone
+  - EnemyAi
   layers:
   - Default
   - TransparentFX
