@@ -14,13 +14,14 @@ namespace PoliceCharacter.FSM.States
             //stateManager.MinionCol.enabled = true;
             stateManager.Animator.CrossFade("Attack", 0.1f);
             stateManager.transform.LookAt(stateManager.LookAt);
-            Debug.Log("Attack state hitted");
-            Debug.Log($"Distance to Player at Attack:[{stateManager.distanceToPlayer}]");
+            stateManager.NavObstacle.enabled = true;
+    
         }
 
         public override void ExitState(EnemyAiStateManager stateManager)
         {
             stateManager.Agent.enabled = true;
+            stateManager.NavObstacle.enabled=false;
             //stateManager.MinionCol.enabled= false;  
 
         }

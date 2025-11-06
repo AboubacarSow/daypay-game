@@ -31,10 +31,17 @@ namespace PoliceCharacter.FSM
         [HideInInspector] public float distanceToPlayer;
         //public Collider MinionCol;
 
+        [SerializeField] AimStateManager aimManager;
+
+        [SerializeField]CopBaton copBaton;
+
+        public NavMeshObstacle NavObstacle;
         void Start()
         {
            Animator = GetComponent<Animator>();
            Agent = GetComponent<NavMeshAgent>();
+           NavObstacle = GetComponent<NavMeshObstacle>();
+            NavObstacle.enabled = false;
            CurrentState = IdleState;
            SwitchState(CurrentState);
            _currentpatrolpoints= 0;
@@ -66,6 +73,29 @@ namespace PoliceCharacter.FSM
        {
             return distanceToPlayer < range;
        }
+
+       public void PlayerAttackedSound()
+       {
+            copBaton.PlayerAttackSound();
+            aimManager.GetHitted();
+           
+
+       }
+
+        public void DistroyBloodEffect()
+        {
+            aimManager.DistroyBlood();
+        }
+
+        public void StartAttack()
+        {
+            copBaton.EnableDamage();
+        }
+
+        public void EndAttack()
+        {
+            copBaton.DisableDamage();
+        }
 
       
     }

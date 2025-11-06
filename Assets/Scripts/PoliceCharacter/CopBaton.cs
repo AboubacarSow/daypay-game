@@ -2,25 +2,41 @@ using UnityEngine;
 
 public class CopBaton : MonoBehaviour
 {
-    private int collisionNumber;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private float timer = 0;
+    [SerializeField] int DamageAttack;
+    [SerializeField] AudioClip SingleAttack;
+    AudioSource playerAudio;
+    private bool hasDealtDamage = false;
+    private void Start()
     {
-        Debug.Log("CopBaton script's working");
-        collisionNumber = 0;
+        playerAudio = GetComponent<AudioSource>();
     }
-
-    // Update is called once per frame
-    void Update()
+    private void OnTriggerEnter(Collider other)
     {
-        
-    }
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (collision.gameObject.tag == "Player")
+        if (other.gameObject.CompareTag("Player") && !hasDealtDamage)
         {
-            collisionNumber++;
-            Debug.Log($"Collision: [{collisionNumber}]");
+            SaveScript.Health-=DamageAttack;
+            //other.transform.gameObject.SendMessage("GetHitted");
+            hasDealtDamage=true;
         }
     }
+    
+
+    public void EnableDamage()
+    {
+        hasDealtDamage = false;
+    }
+    public void DisableDamage()
+    {
+        hasDealtDamage=true;
+    }
+    public void PlayerAttackSound()
+    {
+            playerAudio.clip = SingleAttack;
+            playerAudio.Play();
+            hasDealtDamage=false;
+            
+    }
+
+   
 }

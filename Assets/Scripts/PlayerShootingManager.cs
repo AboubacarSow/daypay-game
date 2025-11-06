@@ -8,6 +8,7 @@ public class PlayerShootingManager : MonoBehaviour
     [SerializeField] Transform BulletPos;
     [SerializeField] GameObject MuzzleFlash;
     [SerializeField] GameObject Bullet;
+    [SerializeField] GameObject BloodFX;
 
     [SerializeField] AudioClip SingleShoot;
     StarterAssetsInputs _input;
@@ -33,6 +34,7 @@ public class PlayerShootingManager : MonoBehaviour
             playerAudio.clip = SingleShoot;
             playerAudio.Play();
             Instantiate(MuzzleFlash,MuzzleSpawn.position,MuzzleSpawn.rotation);
+            SaveScript.AmmoAmt--;
             Fire();   
         }
     }
@@ -56,7 +58,11 @@ public class PlayerShootingManager : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, 1000))
         {
-            targetPoint = hit.point; // là où le ray touche un objet
+            targetPoint = hit.point;
+            if (hit.transform.CompareTag("EnemyAi"))
+            {
+                Instantiate(BloodFX, targetPoint, Quaternion.LookRotation(hit.normal));
+            }
         }
         else
         {
