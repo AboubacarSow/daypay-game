@@ -24,7 +24,26 @@ Oyuncumuz görevleri tamamlar, güvenlik sistemlerini aşar ve polis müdahalesi
 💻 **Motor:** Unity 2022.3 LTS  
 
 ---
+# Oyun Mekanikleri Blog Diyagramı
 
+```mermaid
+graph TD;
+    A[ Player Input];
+    B[ Character Controller];
+    C[ Shooting System];
+    D[ AI System NavMesh + FSM];
+    E[ Task System];
+    F[ UI System];
+    G[ Audio System];
+
+    A --> B;
+    B --> C;
+    B --> D;
+    D --> E;
+    E --> F;
+    F --> G;
+
+```
 ## 🧩 Proje Özeti
 
 > Gerçek zamanlı strateji, aksiyon ve görev tamamlama unsurlarını birleştiren **Day Pay**, oyunculara aksiyon ve hızlı refleksleri bir arada kullanabilecekleri dinamik bir deneyim sunar.
@@ -85,6 +104,19 @@ Oyuncumuz görevleri tamamlar, güvenlik sistemlerini aşar ve polis müdahalesi
 > 🔵 Mavi alan, AI karakterlerin yürünebilir bölgelerini temsil eder.
 .
 ---
+
+## 🧩 Literatür Taraması
+
+Benzer projeler incelendi:
+
+| Oyun | Benzer Özellik | Farklılık |
+|------|----------------|-----------|
+| **Payday 2** | Soygun temalı, çok oyunculu FPS | Day Pay tek oyunculu TPS odaklıdır |
+| **GTA V (Heist Missions)** | Görev bazlı aksiyon ve strateji | Day Pay, daha sade harita ve görev sistemine sahiptir |
+| **Counter-Strike** | Silah mekaniği ve AI düşman sistemi | Day Pay’de görev & hikâye entegrasyonu vardır |
+
+---
+
 ## 📦 Kurulum 
 1. Projeyi klonla
 ```bash
