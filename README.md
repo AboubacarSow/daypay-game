@@ -62,7 +62,7 @@ Oyun, **gerçek zamanlı strateji**, **aksiyon** ve **Görev Tamnamlama** unsurl
 |-----------------------|-------------------------|---------------------------------|
 | **Aboubacar Sow**     | Oyun Programcısı        | Karakter kontrolü, AI sistemleri|
 | **Emre Yasin Yıldan** | 3D Modelleme & Tasarım  | Ortam ve karakter modelleri     |
-| **Gasim**             | Ses & UI Tasarımı       | Müzikler, menü tasarımı         |
+| **Gasim Elzamzamy**   | Ses & UI Tasarımı       | Müzikler, menü tasarımı         |
 
 ---
 
