@@ -1,3 +1,21 @@
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
+[![License][license-shield]][license-url]
+
+[contributors-shield]: https://img.shields.io/github/contributors/AboubacarSow/daypay-game.svg?style=for-the-badge
+[contributors-url]: https://github.com/AboubacarSow/daypay-game/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/AboubacarSow/daypay-game.svg?style=for-the-badge
+[forks-url]: https://github.com/AboubacarSow/daypay-game/network/members
+[stars-shield]: https://img.shields.io/github/stars/AboubacarSow/daypay-game.svg?style=for-the-badge
+[stars-url]: https://github.com/AboubacarSow/daypay-game/stargazers
+[issues-shield]: https://img.shields.io/github/issues/AboubacarSow/daypay-game.svg?style=for-the-badge
+[issues-url]: https://github.com/AboubacarSow/daypay-game/issues
+[license-shield]: https://img.shields.io/github/license/AboubacarSow/daypay-game.svg?style=for-the-badge
+[license-url]: https://github.com/AboubacarSow/daypay-game/blob/main/LICENSE
+
+
 # 💰 Day Pay - 3D TPS Soygun Oyunu
 
 
