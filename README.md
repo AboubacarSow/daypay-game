@@ -2,8 +2,7 @@
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![License][license-shield]][license-url]
+
 
 <!-- BADGE LINKS -->
 [contributors-shield]: https://img.shields.io/github/contributors/AboubacarSow/daypay-game.svg?style=for-the-badge
@@ -12,11 +11,6 @@
 [forks-url]: https://github.com/AboubacarSow/daypay-game/network/members
 [stars-shield]: https://img.shields.io/github/stars/AboubacarSow/daypay-game.svg?style=for-the-badge
 [stars-url]: https://github.com/AboubacarSow/daypay-game/stargazers
-[issues-shield]: https://img.shields.io/github/issues/AboubacarSow/daypay-game.svg?style=for-the-badge
-[issues-url]: https://github.com/AboubacarSow/daypay-game/issues
-[license-shield]: https://img.shields.io/github/license/AboubacarSow/daypay-game.svg?style=for-the-badge
-[license-url]: https://github.com/AboubacarSow/daypay-game/blob/main/LICENSE
-
 ---
 
 # 💰 Day Pay – 3D TPS Soygun Oyunu
@@ -114,6 +108,14 @@ Oyuncumuz görevleri tamamlar, güvenlik sistemlerini aşar ve polis müdahalesi
 | **Gasim Elzamzamy** | Ses & UI Tasarımı | Müzikler, menü ve ses efektleri |
 
 ---
+#  Proje İsterleri
+- [x] Tema ve Senaryo Raporun en üstünde detaylıca açıklandı.
+- [x] İki farklı harita tasarlanarak level sistemi düşünüldü.
+- [x] Unity Store'dan farklı assetler kullanılarak low-poly harita ve mekanikler oluşturulmuştur.
+- [x] Finite State Machine(FSM) kullanıldı.
+- [x] NavMesh kullanılarak yol bulma(Pathfinding) isteri yerine getirildi.
+- [x] Oyun platformu olarak PC kullanılmıştır oyunumuz bilgisayar için uyumludur.
+ 
 
 # ⭐ Eğer bu projeyi beğendiysen, bir star bırakmayı unutma!
 
