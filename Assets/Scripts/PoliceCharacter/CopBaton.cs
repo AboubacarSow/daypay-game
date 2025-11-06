@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class CopBaton : MonoBehaviour
 {
-    private float timer = 0;
     [SerializeField] int DamageAttack;
     [SerializeField] AudioClip SingleAttack;
     AudioSource playerAudio;
@@ -34,8 +33,7 @@ public class CopBaton : MonoBehaviour
     {
             playerAudio.clip = SingleAttack;
             playerAudio.Play();
-            hasDealtDamage=false;
-            
+            hasDealtDamage=false;   
     }
 
    

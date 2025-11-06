@@ -19,6 +19,7 @@ namespace PoliceCharacter.FSM
         [HideInInspector] public Animator Animator;
         public Transform Player;
         [HideInInspector] public NavMeshAgent Agent;
+        [HideInInspector] public bool IsBloodDistroyed;
 
         [Header("Settings AI")]
         public Transform[] patrolpoints;
@@ -31,7 +32,7 @@ namespace PoliceCharacter.FSM
         [HideInInspector] public float distanceToPlayer;
         //public Collider MinionCol;
 
-        [SerializeField] AimStateManager aimManager;
+        public AimStateManager aimManager;
 
         [SerializeField]CopBaton copBaton;
 
@@ -50,12 +51,12 @@ namespace PoliceCharacter.FSM
         void Update()
         {
             distanceToPlayer= Vector3.Distance(Player.position,transform.position);
-            Debug.Log($"Distance to Player:[{distanceToPlayer}]");
             CurrentState.UpdateState(this);
         }
 
         public void SwitchState(BaseState newState)
         {
+           
             CurrentState?.ExitState(this);
             CurrentState = newState;
             CurrentState.EnterState(this);
@@ -85,6 +86,7 @@ namespace PoliceCharacter.FSM
         public void DistroyBloodEffect()
         {
             aimManager.DistroyBlood();
+            IsBloodDistroyed= true;
         }
 
         public void StartAttack()

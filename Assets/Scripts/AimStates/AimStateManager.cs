@@ -41,7 +41,7 @@ public class AimStateManager : MonoBehaviour
         Input = GetComponent<StarterAssetsInputs>();
         HasAnimator = TryGetComponent(out Animator);
         AssignAnimationIDs();
-        bloodEffect.gameObject.SetActive(false);
+        bloodEffect.SetActive(false);
         SwitchState(HipState);
     }
 
@@ -87,13 +87,13 @@ public class AimStateManager : MonoBehaviour
 
     public void GetHitted()
     {
-        bloodEffect.gameObject.SetActive(true);
+        bloodEffect.SetActive(true);
         Animator.SetLayerWeight(3, 1);
         Animator.SetTrigger("isHitted");
     }
     public void DistroyBlood()
     {
-        bloodEffect.gameObject.SetActive(false);
+        bloodEffect.SetActive(false);
     }
 }
 

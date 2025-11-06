@@ -4491,6 +4491,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5908160864185929988}
   - component: {fileID: 2955133485270526088}
+  - component: {fileID: 5908160864185929989}
   m_Layer: 0
   m_Name: Top
   m_TagString: EnemyAi
@@ -4611,6 +4612,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4167280742416454673}
   - component: {fileID: 1630794973629006713}
+  - component: {fileID: 4167280742416454674}
   m_Layer: 0
   m_Name: Body
   m_TagString: EnemyAi
@@ -6097,12 +6099,35 @@ Transform:
   m_GameObject: {fileID: 635547660725254723}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.17390777, z: -0, w: 0.98476195}
-  m_LocalPosition: {x: 0.008135326, y: 0, z: -0.0062547494}
+  m_LocalPosition: {x: -0.015, y: -0.006, z: -0.069}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543450652394518976}
   m_LocalEulerAnglesHint: {x: 0, y: 20.03, z: 0}
+--- !u!136 &4167280742416454674
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 635547660725254723}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.4
+  m_Height: 1.806004
+  m_Direction: 1
+  m_Center: {x: -0.013644721, y: 0.9158669, z: 0.01}
 --- !u!1 &4224283834245444705
 GameObject:
   m_ObjectHideFlags: 0
@@ -6504,6 +6529,10 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 685032766535858886, guid: 4bd957c4a0610844998de6133b095dfb, type: 3}
+      propertyPath: Bullet
+      value: 
+      objectReference: {fileID: 4472545404646878963, guid: 661ac1ae8b872df42848c0aea81b62f5, type: 3}
     - target: {fileID: 685032766535858886, guid: 4bd957c4a0610844998de6133b095dfb, type: 3}
       propertyPath: BloodFX
       value: 
@@ -7422,6 +7451,7 @@ MonoBehaviour:
   Animator: {fileID: 0}
   Player: {fileID: 130852598}
   Agent: {fileID: 0}
+  IsBloodDistroyed: 0
   patrolpoints:
   - {fileID: 699329170}
   - {fileID: 1184308818}
@@ -7434,7 +7464,7 @@ MonoBehaviour:
   distanceToPlayer: 0
   aimManager: {fileID: 1101841959}
   copBaton: {fileID: 3469287837478421616}
-  NavObstacle: {fileID: 0}
+  NavObstacle: {fileID: 5866666020731626428}
 --- !u!208 &5866666020731626428
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -7505,6 +7535,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 543450652394518976}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &5908160864185929989
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243041193512694507}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.4
+  m_Height: 0.80820376
+  m_Direction: 1
+  m_Center: {x: 0.007234825, y: -0.1233419, z: -0.03620033}
 --- !u!1 &5936462033394206792
 GameObject:
   m_ObjectHideFlags: 0
@@ -7643,6 +7696,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5310101729889611770}
   - component: {fileID: 7591419679581472903}
+  - component: {fileID: 7591419679581472904}
   m_Layer: 0
   m_Name: Police
   m_TagString: EnemyAi
@@ -7984,6 +8038,29 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.014684364, y: 0.33231464, z: 0.079096824}
     m_Extent: {x: 0.10855433, y: 0.12690744, z: 0.113054305}
   m_DirtyAABB: 0
+--- !u!136 &7591419679581472904
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6440802428869557132}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.1765145
+  m_Height: 0.32533923
+  m_Direction: 1
+  m_Center: {x: -0.013435099, y: -0.008506954, z: -0.088272825}
 --- !u!4 &7666680084862136931
 Transform:
   m_ObjectHideFlags: 0

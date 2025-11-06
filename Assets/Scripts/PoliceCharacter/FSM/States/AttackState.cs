@@ -22,6 +22,8 @@ namespace PoliceCharacter.FSM.States
         {
             stateManager.Agent.enabled = true;
             stateManager.NavObstacle.enabled=false;
+            if (!stateManager.IsBloodDistroyed)
+                stateManager.aimManager.DistroyBlood();
             //stateManager.MinionCol.enabled= false;  
 
         }
