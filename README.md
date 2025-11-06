@@ -1,17 +1,9 @@
 <!-- PROJECT SHIELDS -->
 [![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-
 
 <!-- BADGE LINKS -->
 [contributors-shield]: https://img.shields.io/github/contributors/AboubacarSow/daypay-game.svg?style=for-the-badge
 [contributors-url]: https://github.com/AboubacarSow/daypay-game/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/AboubacarSow/daypay-game.svg?style=for-the-badge
-[forks-url]: https://github.com/AboubacarSow/daypay-game/network/members
-[stars-shield]: https://img.shields.io/github/stars/AboubacarSow/daypay-game.svg?style=for-the-badge
-[stars-url]: https://github.com/AboubacarSow/daypay-game/stargazers
----
 
 # 💰 Day Pay – 3D TPS Soygun Oyunu
 
@@ -44,6 +36,16 @@ graph TD;
     F --> G;
 
 ```
+1. Oyuncu Input System ile etkileşime girer.
+
+2. Karakter hareket eder, nişan alır veya ateş eder.
+
+3. Düşmanlar (AI) buna göre tepki verir.
+
+4. Görev sistemi bunu değerlendirir ve UI’ye bilgi gönderir.
+
+5. Oyun sonunda ses ve puanlama sistemleri devreye girer.
+
 ## 🧩 Proje Özeti
 
 > Gerçek zamanlı strateji, aksiyon ve görev tamamlama unsurlarını birleştiren **Day Pay**, oyunculara aksiyon ve hızlı refleksleri bir arada kullanabilecekleri dinamik bir deneyim sunar.
