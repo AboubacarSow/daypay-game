@@ -58,19 +58,19 @@ Oyun, **gerçek zamanlı strateji**, **aksiyon** ve **Görev Tamnamlama** unsurl
 
 ### 🤖 NavMesh AI Kurulumu
 
-### Adım 1: NavMesh Surface Ekleme
+#### Adım 1: NavMesh Surface Ekleme
 1. Hierarchy'de **BankFloor (Plane)** objesini seçin
 2. Inspector → **Add Component** butonuna tıklayın
 3. Arama kutusuna **"NavMesh"** yazın
 4. **"NavMesh Surface"** component'ini seçin
 
-### Adım 2: Component Ayarları
+#### Adım 2: Component Ayarları
 NavMesh Surface component'inde şu ayarları yapın:
 - **Agent Type:** Humanoid
 - **Collect Objects:** Volume (varsayılan)
 - **Include Layers:** Everything (varsayılan)
 
-### Adım 3: Bake İşlemi
+#### Adım 3: Bake İşlemi
 1. NavMesh Surface component'inde **"Bake"** butonuna tıklayın
 2. Console'da warning'ler gelebilir (normal)
 3. Scene view'da zemin **mavi renge** dönmelidir ✅
@@ -85,7 +85,7 @@ NavMesh Surface component'inde şu ayarları yapın:
 |-----------------------|-------------------------|---------------------------------|
 | **Aboubacar Sow**     | Oyun Programcısı        | Karakter kontrolü, AI sistemleri|
 | **Emre Yasin Yıldan** | 3D Modelleme & Tasarım  | Ortam ve karakter modelleri     |
-| **Gasim**             | Ses & UI Tasarımı       | Müzikler, menü tasarımı         |
+| **Gasim Elzamzamy**   | Ses & UI Tasarımı       | Müzikler, menü tasarımı         |
 
 ---
 
