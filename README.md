@@ -1,7 +1,7 @@
 <!-- PROJECT SHIELDS -->
 [![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
+[![Forks][1]][forks-url]
+[![Stargazers][2]][stars-url]
 
 
 <!-- BADGE LINKS -->
