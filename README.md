@@ -19,7 +19,8 @@ Oyuncumuz görevleri tamamlar, güvenlik sistemlerini aşar ve polis müdahalesi
 💻 **Motor:** Unity 2022.3 LTS  
 
 ---
-
+# Sistem Geliştirme Şemamız
+[![ff}](https://i.hizliresim.com/1hss5wd.jpeg)](https://hizliresim.com/1hss5wd)
 # Oyun Mekanikleri Blog Diyagramı
 
 ```mermaid
