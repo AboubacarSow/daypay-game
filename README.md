@@ -1,5 +1,5 @@
 <!-- PROJECT SHIELDS -->
-[![Contributors][contributors-shield]][contributors-url]
+[![Contributors][contributors-shield]][contributors-url] [![forks][forks-shield]][forks-url]
 
 <!-- BADGE LINKS -->
 [contributors-shield]: https://img.shields.io/github/contributors/AboubacarSow/daypay-game.svg?style=for-the-badge
