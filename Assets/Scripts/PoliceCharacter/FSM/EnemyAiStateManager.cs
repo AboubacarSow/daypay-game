@@ -25,7 +25,6 @@ namespace PoliceCharacter.FSM
         [Header("Gravity and Groud")]
         [SerializeField] float groundYOffSet;
         [SerializeField] LayerMask groundMask;
-        [SerializeField] float gravity = -9.81f;
         Vector3 velocity;
         #endregion
 
@@ -55,6 +54,7 @@ namespace PoliceCharacter.FSM
         public AimStateManager aimManager;
         [SerializeField]CopBaton copBaton;
         public NavMeshObstacle NavObstacle;
+        public bool isChaseStarted = false;
         void Start()
         {
            Animator = GetComponent<Animator>();
@@ -117,15 +117,6 @@ namespace PoliceCharacter.FSM
             }
             controller.enabled = false;
         }
-        public void HandleGravity()
-        {
-        
-            if (!IsGrounded()) velocity.y += gravity * Time.deltaTime;
-            else if (velocity.y < 0) velocity.y = -2;
-
-            controller.Move(velocity * Time.deltaTime);
-        }
-
         public void SwitchState(BaseState newState)
         {
             if(CurrentState!=OnShootState)
@@ -168,13 +159,6 @@ namespace PoliceCharacter.FSM
         public void EndAttack()
         {
             copBaton.DisableDamage();
-        }
-
-        bool IsGrounded()
-        {
-            Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - groundYOffSet, transform.position.z);
-            if (Physics.CheckSphere(spherePosition, controller.radius - 0.05f, groundMask)) return true;
-            return false;
         }
 
         public void DeathSound()
