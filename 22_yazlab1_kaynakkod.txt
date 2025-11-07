@@ -1,0 +1,2296 @@
+using UnityEngine;
+
+public class AimState : AimBaseState
+{
+    public override void EnterState(AimStateManager aimStateManager)
+    {
+        aimStateManager.Animator.SetBool(aimStateManager.AimID, aimStateManager.Input.aim);
+        aimStateManager.CurrentFOV = aimStateManager.AdFOV;
+    }
+    public override void UpdateState(AimStateManager AimManager)
+    {
+        if (!AimManager.Input.aim && AimManager.CurrentState == AimManager.AimState)
+        {
+            AimManager.SwitchState(AimManager.HipState);
+            return;
+        }
+        
+
+
+    }
+
+    public override void ExitState(AimStateManager aim)
+    {
+        aim.Animator.SetBool(aim.AimID, false);
+    }
+
+}
+using UnityEngine;
+
+public class HipFireState : AimBaseState
+{
+    public override void EnterState(AimStateManager aimStateManager)
+    {
+        aimStateManager.Animator.SetBool(aimStateManager.AimID,aimStateManager.Input.aim);
+        aimStateManager.CurrentFOV = aimStateManager.HipFov;
+    }
+
+    public override void ExitState(AimStateManager aimStateManager)
+    {
+    }
+
+    public override void UpdateState(AimStateManager AimManager)
+    {
+     
+        if (AimManager.Input.aim && AimManager.CurrentState != AimManager.AimState)
+        {
+            AimManager.SwitchState(AimManager.AimState);
+
+        }
+
+    }
+}
+public abstract class AimBaseState
+{
+    public abstract void EnterState(AimStateManager aim);
+    public abstract void UpdateState(AimStateManager aim);
+    public abstract void ExitState(AimStateManager aim);
+}
+public abstract class AimBaseState
+{
+    public abstract void EnterState(AimStateManager aim);
+    public abstract void UpdateState(AimStateManager aim);
+    public abstract void ExitState(AimStateManager aim);
+}
+using UnityEngine;
+
+public class CopBaton : MonoBehaviour
+{
+    int _damageAttack=1;
+    [SerializeField] AudioClip SingleAttack;
+    AudioSource playerAudio;
+    private bool hasDealtDamage = false;
+    private void Start()
+    {
+        playerAudio = GetComponent<AudioSource>();
+    }
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.gameObject.CompareTag("Player") && !hasDealtDamage)
+        {
+            SaveScript.Health-=_damageAttack;
+            hasDealtDamage=true;
+        }
+    }
+    
+
+    public void EnableDamage()
+    {
+        hasDealtDamage = false;
+    }
+    public void DisableDamage()
+    {
+        hasDealtDamage=true;
+    }
+    public void PlayerAttackSound()
+    {
+            playerAudio.clip = SingleAttack;
+            playerAudio.Play();
+            hasDealtDamage=false;   
+    }
+
+   
+}
+using UnityEngine;
+
+namespace PoliceCharacter.FSM
+{
+    public abstract class BaseState
+    {
+        public abstract void EnterState(EnemyAiStateManager stateManager);
+        public abstract void UpdateState(EnemyAiStateManager stateManager);
+
+        public abstract void ExitState(EnemyAiStateManager stateManager);
+     
+    }
+
+}
+using PoliceCharacter.FSM.States;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace PoliceCharacter.FSM
+{
+    public class EnemyAiStateManager : MonoBehaviour
+    {
+        #region States
+        [Header("Mouvemens States")]
+        [HideInInspector] public BaseState CurrentState;
+        [HideInInspector] public BaseState PreviousState;
+        [HideInInspector] public States.IdleState IdleState = new();
+        [HideInInspector] public PatrolState PatrolState = new();
+        [HideInInspector] public ChaseState ChaseState = new();
+        [HideInInspector] public AttackState AttackState = new();
+        [HideInInspector] public OnShootState OnShootState = new();
+        [HideInInspector] public DeathState DeathState = new();
+
+        [HideInInspector] public int IsDeathID;
+        private bool isDeath=false;
+        #endregion
+        #region Ground and Gravity
+        [Header("Gravity and Groud")]
+        [SerializeField] float groundYOffSet;
+        [SerializeField] LayerMask groundMask;
+        Vector3 velocity;
+        #endregion
+
+
+        [Header("Components")]
+        [HideInInspector] public Animator Animator;
+        public Transform Player;
+        [HideInInspector] public NavMeshAgent Agent;
+        [HideInInspector] public bool IsBloodDistroyed;
+        private CharacterController controller;
+        public float snapDownDistance = 5f;     
+        public float snapSpeed = 5f;            
+        public float settleDelay = 0.1f;
+        public bool deathHandled = false;
+        [SerializeField] AudioClip _deathsound;
+        AudioSource _deathaudio;
+
+        [Header("Settings AI")]
+        public Transform[] patrolpoints;
+        [HideInInspector] int _currentpatrolpoints;
+        public float IdleDuration = 1f;
+        public float RangeDetection = 10f;
+        public float AttackRange = 1.2f;
+        public Transform LookAt;
+        [HideInInspector] public float distanceToPlayer;
+        public Collider MinionCol;
+        public AimStateManager aimManager;
+        [SerializeField]CopBaton copBaton;
+        public NavMeshObstacle NavObstacle;
+        public bool isChaseStarted = false;
+        void Start()
+        {
+           Animator = GetComponent<Animator>();
+           Agent = GetComponent<NavMeshAgent>();
+           NavObstacle = GetComponent<NavMeshObstacle>();
+           controller= GetComponent<CharacterController>();
+            _deathaudio= GetComponent<AudioSource>();
+            NavObstacle.enabled = false;
+           CurrentState = IdleState;
+           SwitchState(CurrentState);
+           _currentpatrolpoints= 0;
+            IsDeathID = Animator.StringToHash("isDeath");
+            isDeath = Animator.GetBool(IsDeathID);
+        }
+
+        void Update()
+        {
+            if (!isDeath)
+            {
+                distanceToPlayer= Vector3.Distance(Player.position,transform.position);
+                CurrentState.UpdateState(this);
+            }
+            else if(isDeath && !deathHandled)
+            {
+                StartCoroutine(HandleDeathCoroutine());
+                deathHandled = true;
+            }
+        }
+      
+
+        public IEnumerator HandleDeathCoroutine()
+        {
+            if (Agent != null) Agent.enabled = false;
+            controller.enabled = true;
+
+            yield return new WaitForSeconds(settleDelay);
+
+            if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, snapDownDistance))
+            {
+                float distanceToGround = transform.position.y - hit.point.y;
+
+                if (distanceToGround > 0.05f)
+                {
+                    float elapsed = 0f;
+                    float duration = Mathf.Clamp(distanceToGround / snapSpeed, 0.05f, 0.5f);
+
+                    Vector3 startPos = transform.position;
+                    Vector3 targetPos = new(startPos.x, hit.point.y, startPos.z);
+
+                    while (elapsed < duration)
+                    {
+                        elapsed += Time.deltaTime;
+                        float t = elapsed / duration;
+                        transform.position = Vector3.Lerp(startPos, targetPos, t);
+                        yield return null;
+                    }
+
+                    transform.position = targetPos;
+                }
+            }
+            controller.enabled = false;
+        }
+        public void SwitchState(BaseState newState)
+        {
+            if(CurrentState!=OnShootState)
+                PreviousState=CurrentState;
+            CurrentState?.ExitState(this);
+            CurrentState = newState;
+            CurrentState.EnterState(this);
+        }
+
+        public void MoveToNextPatrolPoints()
+        {
+            //Verify if the patrol are not empty
+            if (patrolpoints.Length == 0) return;
+            Agent.destination = patrolpoints[_currentpatrolpoints].position;
+            _currentpatrolpoints = (_currentpatrolpoints + 1) % patrolpoints.Length;
+        }
+
+       public bool IsPlayerInRange(float range)
+       {
+            return distanceToPlayer < range;
+       }
+
+       public void PlayerAttackedSound()
+       {
+            copBaton.PlayerAttackSound();
+            aimManager.GetHitted();
+       }
+
+        public void DistroyBloodEffect()
+        {
+            aimManager.DistroyBlood();
+            IsBloodDistroyed= true;
+        }
+
+        public void StartAttack()
+        {
+            copBaton.EnableDamage();
+        }
+
+        public void EndAttack()
+        {
+            copBaton.DisableDamage();
+        }
+
+        public void DeathSound()
+        {
+            _deathaudio.clip = _deathsound;
+            _deathaudio.Play();
+        }
+        public void DestroyEnemy(float latence)
+        {
+            GameObject.Destroy(gameObject,latence);
+        }
+    }
+
+}
+using UnityEngine;
+
+public class CopBaton : MonoBehaviour
+{
+    int _damageAttack=1;
+    [SerializeField] AudioClip SingleAttack;
+    AudioSource playerAudio;
+    private bool hasDealtDamage = false;
+    private void Start()
+    {
+        playerAudio = GetComponent<AudioSource>();
+    }
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.gameObject.CompareTag("Player") && !hasDealtDamage)
+        {
+            SaveScript.Health-=_damageAttack;
+            hasDealtDamage=true;
+        }
+    }
+    
+
+    public void EnableDamage()
+    {
+        hasDealtDamage = false;
+    }
+    public void DisableDamage()
+    {
+        hasDealtDamage=true;
+    }
+    public void PlayerAttackSound()
+    {
+            playerAudio.clip = SingleAttack;
+            playerAudio.Play();
+            hasDealtDamage=false;   
+    }
+
+   
+}
+
+
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace PoliceCharacter.FSM.States
+{
+    public class AttackState : BaseState
+    {
+        public override void EnterState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled = false;
+            stateManager.Animator.CrossFade("Attack", 0.1f);
+            stateManager.transform.LookAt(stateManager.LookAt);
+            stateManager.NavObstacle.enabled = true;
+            stateManager.StartCoroutine(stateManager.HandleDeathCoroutine());
+        }
+
+        public override void ExitState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled = true;
+            stateManager.NavObstacle.enabled=false;
+            if (!stateManager.IsBloodDistroyed)
+                stateManager.aimManager.DistroyBlood();
+            
+        }
+
+        public override void UpdateState(EnemyAiStateManager stateManager)
+        {
+            Vector3 direction = (stateManager.Player.position - stateManager.transform.position).normalized;
+            direction.y = 0f; 
+
+            if (direction != Vector3.zero)
+            {
+                Quaternion lookRotation = Quaternion.LookRotation(direction);
+                stateManager.transform.rotation = Quaternion.Slerp(
+                    stateManager.transform.rotation,
+                    lookRotation,
+                    Time.deltaTime * 5f 
+                );
+                if (stateManager.IsPlayerInRange(stateManager.AttackRange)) return;
+            }
+
+            if (!stateManager.IsPlayerInRange(stateManager.AttackRange))
+            {
+                stateManager.SwitchState(stateManager.ChaseState);
+            }
+            
+        }
+
+       
+    }
+    
+}
+using UnityEngine;
+namespace PoliceCharacter.FSM.States
+{
+    public class ChaseState : BaseState
+    {
+        public override void EnterState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled = true;
+            stateManager.Agent.SetDestination(stateManager.Player.position);
+            stateManager.Animator.CrossFade("Chase", 0.1f);
+            stateManager.isChaseStarted = true; 
+        }
+
+        public override void ExitState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled = false;
+        }
+
+        public override void UpdateState(EnemyAiStateManager stateManager)
+        {
+            var isInRange = stateManager.distanceToPlayer +0.2f < stateManager.AttackRange;
+            Debug.Log($"Distance to player is:[{isInRange}]");
+            Debug.Log($"DT=[{stateManager.distanceToPlayer}] - AttackRange=[{stateManager.AttackRange}]");
+            if (isInRange==true)
+            {
+                
+                stateManager.SwitchState(stateManager.AttackState);
+              
+                
+            }
+            else if(!stateManager.IsPlayerInRange(stateManager.RangeDetection))
+            {
+                stateManager.SwitchState(stateManager.PatrolState);
+                return;
+            }
+            else
+            {
+                stateManager.Agent.SetDestination(stateManager.Player.position);
+
+            }
+        }
+
+      
+
+    }
+    
+}
+using Unity.VisualScripting;
+
+namespace PoliceCharacter.FSM.States
+{
+    public class DeathState : BaseState
+    {
+        readonly float _deathduration = 77.5f / 30f;
+        public override void EnterState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled=false;
+            stateManager.Animator.SetTrigger("Death");
+            stateManager.Animator.SetBool("isDeath", true);
+            stateManager.StartCoroutine(stateManager.HandleDeathCoroutine());
+            stateManager.DeathSound();
+            stateManager.DestroyEnemy(_deathduration);
+            SaveScript.Score += 6;
+        }
+
+        public override void ExitState(EnemyAiStateManager stateManager)
+        {
+        }
+
+        public override void UpdateState(EnemyAiStateManager stateManager)
+        {
+        }
+    }
+}
+
+
+using System;
+using UnityEngine;
+
+namespace PoliceCharacter.FSM.States
+{
+    public class IdleState : BaseState
+    {
+        private float _idleTimer;
+        public override void EnterState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled=false;
+            stateManager.Animator.CrossFade("Idle", 0.1f);
+            _idleTimer = 0f;
+        }
+
+        public override void ExitState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled = true;
+
+        }
+
+        public override void UpdateState(EnemyAiStateManager stateManager)
+        {
+            _idleTimer += Time.deltaTime;
+
+            if(_idleTimer>=stateManager.IdleDuration)
+            {
+                stateManager.SwitchState(stateManager.PatrolState);
+                return;
+            }
+            if (stateManager.IsPlayerInRange(stateManager.RangeDetection))
+            {
+                stateManager.SwitchState(stateManager.ChaseState);
+                return;
+            }
+        }
+
+    }
+    
+}
+
+using UnityEngine;
+namespace PoliceCharacter.FSM.States
+{
+    public class OnShootState : BaseState
+    {
+        private readonly float onshootstateDuration = 42f / 30f;
+        private readonly float frameDuration = 1 / 30f;
+        float timer ;
+
+        public override void EnterState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled= false;
+            stateManager.Animator.CrossFade("Shoot", 0.01f);
+            timer = 0;
+        }
+
+        public override void ExitState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled = true;
+        }
+
+        public override void UpdateState(EnemyAiStateManager stateManager)
+        {
+            if(timer > onshootstateDuration)
+            {
+               
+                stateManager.SwitchState(stateManager.PreviousState);
+            }
+            else
+            {
+                timer += frameDuration;
+            }
+
+        }
+    }
+
+}
+using UnityEngine;
+
+
+namespace PoliceCharacter.FSM.States
+{
+    public class PatrolState : BaseState
+    {
+    
+        public override void EnterState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled = true;
+            stateManager.Animator.CrossFade("Patrol", 0.1f);
+            stateManager.MoveToNextPatrolPoints();
+        }
+
+        public override void ExitState(EnemyAiStateManager stateManager)
+        {
+            stateManager.Agent.enabled = false;
+
+
+        }
+
+        public override void UpdateState(EnemyAiStateManager stateManager)
+        {
+            if (stateManager.IsPlayerInRange(stateManager.RangeDetection))
+            {
+                stateManager.SwitchState(stateManager.ChaseState);
+                return;
+            }
+            if(!stateManager.Agent.pathPending && stateManager.Agent.remainingDistance<0.3f)
+            {
+                stateManager.MoveToNextPatrolPoints();
+                return;
+            }
+        }
+
+    }
+    
+}
+using UnityEngine;
+
+namespace PoliceCharacter.FSM
+{
+    public abstract class BaseState
+    {
+        public abstract void EnterState(EnemyAiStateManager stateManager);
+        public abstract void UpdateState(EnemyAiStateManager stateManager);
+
+        public abstract void ExitState(EnemyAiStateManager stateManager);
+     
+    }
+
+}using PoliceCharacter.FSM.States;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace PoliceCharacter.FSM
+{
+    public class EnemyAiStateManager : MonoBehaviour
+    {
+        #region States
+        [Header("Mouvemens States")]
+        [HideInInspector] public BaseState CurrentState;
+        [HideInInspector] public BaseState PreviousState;
+        [HideInInspector] public States.IdleState IdleState = new();
+        [HideInInspector] public PatrolState PatrolState = new();
+        [HideInInspector] public ChaseState ChaseState = new();
+        [HideInInspector] public AttackState AttackState = new();
+        [HideInInspector] public OnShootState OnShootState = new();
+        [HideInInspector] public DeathState DeathState = new();
+
+        [HideInInspector] public int IsDeathID;
+        private bool isDeath=false;
+        #endregion
+        #region Ground and Gravity
+        [Header("Gravity and Groud")]
+        [SerializeField] float groundYOffSet;
+        [SerializeField] LayerMask groundMask;
+        Vector3 velocity;
+        #endregion
+
+
+        [Header("Components")]
+        [HideInInspector] public Animator Animator;
+        public Transform Player;
+        [HideInInspector] public NavMeshAgent Agent;
+        [HideInInspector] public bool IsBloodDistroyed;
+        private CharacterController controller;
+        public float snapDownDistance = 5f;     
+        public float snapSpeed = 5f;            
+        public float settleDelay = 0.1f;
+        public bool deathHandled = false;
+        [SerializeField] AudioClip _deathsound;
+        AudioSource _deathaudio;
+
+        [Header("Settings AI")]
+        public Transform[] patrolpoints;
+        [HideInInspector] int _currentpatrolpoints;
+        public float IdleDuration = 1f;
+        public float RangeDetection = 10f;
+        public float AttackRange = 1.2f;
+        public Transform LookAt;
+        [HideInInspector] public float distanceToPlayer;
+        public Collider MinionCol;
+        public AimStateManager aimManager;
+        [SerializeField]CopBaton copBaton;
+        public NavMeshObstacle NavObstacle;
+        public bool isChaseStarted = false;
+        void Start()
+        {
+           Animator = GetComponent<Animator>();
+           Agent = GetComponent<NavMeshAgent>();
+           NavObstacle = GetComponent<NavMeshObstacle>();
+           controller= GetComponent<CharacterController>();
+            _deathaudio= GetComponent<AudioSource>();
+            NavObstacle.enabled = false;
+           CurrentState = IdleState;
+           SwitchState(CurrentState);
+           _currentpatrolpoints= 0;
+            IsDeathID = Animator.StringToHash("isDeath");
+            isDeath = Animator.GetBool(IsDeathID);
+        }
+
+        void Update()
+        {
+            if (!isDeath)
+            {
+                distanceToPlayer= Vector3.Distance(Player.position,transform.position);
+                CurrentState.UpdateState(this);
+            }
+            else if(isDeath && !deathHandled)
+            {
+                StartCoroutine(HandleDeathCoroutine());
+                deathHandled = true;
+            }
+        }
+      
+
+        public IEnumerator HandleDeathCoroutine()
+        {
+            if (Agent != null) Agent.enabled = false;
+            controller.enabled = true;
+
+            yield return new WaitForSeconds(settleDelay);
+
+            if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, snapDownDistance))
+            {
+                float distanceToGround = transform.position.y - hit.point.y;
+
+                if (distanceToGround > 0.05f)
+                {
+                    float elapsed = 0f;
+                    float duration = Mathf.Clamp(distanceToGround / snapSpeed, 0.05f, 0.5f);
+
+                    Vector3 startPos = transform.position;
+                    Vector3 targetPos = new(startPos.x, hit.point.y, startPos.z);
+
+                    while (elapsed < duration)
+                    {
+                        elapsed += Time.deltaTime;
+                        float t = elapsed / duration;
+                        transform.position = Vector3.Lerp(startPos, targetPos, t);
+                        yield return null;
+                    }
+
+                    transform.position = targetPos;
+                }
+            }
+            controller.enabled = false;
+        }
+        public void SwitchState(BaseState newState)
+        {
+            if(CurrentState!=OnShootState)
+                PreviousState=CurrentState;
+            CurrentState?.ExitState(this);
+            CurrentState = newState;
+            CurrentState.EnterState(this);
+        }
+
+        public void MoveToNextPatrolPoints()
+        {
+            //Verify if the patrol are not empty
+            if (patrolpoints.Length == 0) return;
+            Agent.destination = patrolpoints[_currentpatrolpoints].position;
+            _currentpatrolpoints = (_currentpatrolpoints + 1) % patrolpoints.Length;
+        }
+
+       public bool IsPlayerInRange(float range)
+       {
+            return distanceToPlayer < range;
+       }
+
+       public void PlayerAttackedSound()
+       {
+            copBaton.PlayerAttackSound();
+            aimManager.GetHitted();
+       }
+
+        public void DistroyBloodEffect()
+        {
+            aimManager.DistroyBlood();
+            IsBloodDistroyed= true;
+        }
+
+        public void StartAttack()
+        {
+            copBaton.EnableDamage();
+        }
+
+        public void EndAttack()
+        {
+            copBaton.DisableDamage();
+        }
+
+        public void DeathSound()
+        {
+            _deathaudio.clip = _deathsound;
+            _deathaudio.Play();
+        }
+        public void DestroyEnemy(float latence)
+        {
+            GameObject.Destroy(gameObject,latence);
+        }
+    }
+
+}
+using PoliceCharacter.FSM;
+using System.Collections;
+using UnityEngine;
+
+public class SpawnEnemyAI : MonoBehaviour
+{
+    [SerializeField] EnemyAiStateManager aiManager;
+    [SerializeField] GameObject EnemyAI;
+    [SerializeField] Transform SpawnPos;
+    bool canSpawn=true;
+    int _maxEnemyAI = 5;
+    int _counter = 0;
+    // Update is called once per frame
+    void Update()
+    {
+        if (canSpawn && _counter<_maxEnemyAI && aiManager.isChaseStarted)
+        {
+            canSpawn = false;
+            StartCoroutine(SpawingPros());
+        }
+    }
+    IEnumerator SpawingPros()
+    {
+        yield return new WaitForSeconds(1.5f);
+
+        Instantiate(EnemyAI, SpawnPos.position, SpawnPos.rotation);
+        _counter++;
+        yield return new WaitForSeconds(1f);
+
+        Instantiate(EnemyAI, SpawnPos.position, SpawnPos.rotation);
+        _counter++;
+        yield return new WaitForSeconds(1.5f);
+
+        Instantiate(EnemyAI, SpawnPos.position, SpawnPos.rotation);
+        _counter++;
+        canSpawn = true;
+    }
+}
+
+public abstract class RobberyBaseState
+{
+    public abstract void EnterState(RobberyStateManager robberyStateManager);
+    public abstract void UpdateState(RobberyStateManager robberyStateManager);
+    public abstract void ExitState(RobberyStateManager robberyStateManager);
+}
+using StarterAssets;
+using UnityEngine;
+public class RobberyStateManager : MonoBehaviour
+{
+    [HideInInspector] public StarterAssetsInputs Input;
+    [HideInInspector] public Animator Animator;
+
+    [HideInInspector] public int RobId;
+
+
+
+
+    [HideInInspector] public RobberyBaseState CurrentState;
+
+    [HideInInspector] public IdleRobberyState IdleState = new();
+    [HideInInspector] public RobberyState RobberyState = new();
+
+    void Start()
+    {
+        Animator = GetComponent<Animator>();
+        Input = GetComponent<StarterAssetsInputs>();
+
+        RobId = Animator.StringToHash("IsRobbing");
+
+        SwichtState(IdleState);
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        CurrentState.UpdateState(this);
+    }
+
+    public void SwichtState(RobberyBaseState newState)
+    {
+        CurrentState?.ExitState(this);
+        CurrentState = newState;    
+        CurrentState.EnterState(this);  
+    }
+
+
+
+}
+using UnityEngine;
+
+public class IdleRobberyState : RobberyBaseState
+{
+    public override void EnterState(RobberyStateManager robManager)
+    {
+    }
+
+    public override void ExitState(RobberyStateManager robManager)
+    {
+       robManager.Animator.SetBool(robManager.RobId, robManager.Input.rob);
+    }
+
+    public override void UpdateState(RobberyStateManager robManager)
+    {
+        if (robManager.Input.rob)
+        {
+            robManager.SwichtState(robManager.RobberyState);
+        }
+    }
+}
+using UnityEngine;
+
+public class IdleRobberyState : RobberyBaseState
+{
+    public override void EnterState(RobberyStateManager robManager)
+    {
+    }
+
+    public override void ExitState(RobberyStateManager robManager)
+    {
+       robManager.Animator.SetBool(robManager.RobId, robManager.Input.rob);
+    }
+
+    public override void UpdateState(RobberyStateManager robManager)
+    {
+        if (robManager.Input.rob)
+        {
+            robManager.SwichtState(robManager.RobberyState);
+        }
+    }
+}
+using UnityEngine;
+using TMPro.Examples;
+using UnityEngine.SceneManagement;
+
+
+public class PauseMenu : MonoBehaviour
+{
+    public static bool GameIsPaused = false;
+    public GameObject pauseMenuUI;
+    private CameraController cameraScript;
+
+    void Start()
+    {
+        cameraScript = Camera.main.GetComponent<CameraController>();
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (GameIsPaused)
+            {
+                Resume();
+            }
+            else
+            {
+                Pause();
+            }
+        }
+    }
+
+    public void Resume()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        if (cameraScript != null) cameraScript.enabled = true;
+
+        Time.timeScale = 1f;
+        pauseMenuUI.SetActive(false);
+        GameIsPaused = false;
+    }
+
+    void Pause()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        if (cameraScript != null) cameraScript.enabled = false;
+
+        Time.timeScale = 0f;
+        pauseMenuUI.SetActive(true);
+        GameIsPaused = true;
+    }
+
+    public void NextLevel()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+    }
+    public void RestartLevel()
+    {
+        Scene currentScene = SceneManager.GetActiveScene();
+        SceneManager.LoadScene(currentScene.name);
+    }
+
+    public void LoadMainMenu()
+    {
+        SceneManager.LoadScene("Menu");
+    }
+
+    public void QuitGame()
+    {
+        Debug.Log("Quit Game");
+        Application.Quit();
+    }
+}
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class MainMenu : MonoBehaviour
+{
+    public void PlayGame ()
+    {
+          SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+    }
+
+    public void QuitGame()
+    {
+        //Debug.log("Quit");
+        Application.Quit();
+    }
+}
+using UnityEngine;
+
+public class SaveScript : MonoBehaviour
+{
+    public static float AmmoAmt;
+    public static int Health;
+    public static float Score;
+    public static float EnemyHealth;
+    void Start()
+    {
+        Health = 500;
+        AmmoAmt = 1000f;
+        Score = 0f;
+        EnemyHealth = 3;
+    }
+
+    void Update()
+    {
+        
+    }
+}
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class UIPanel : MonoBehaviour
+{
+    [SerializeField] TextMeshProUGUI Health;
+    [SerializeField] TextMeshProUGUI Ammo;
+    [SerializeField] TextMeshProUGUI Score;
+    void Start()
+    {
+
+    }
+
+    void Update()
+    {
+        Health.text = SaveScript.Health.ToString();
+        Ammo.text = SaveScript.AmmoAmt.ToString();
+        Score.text = SaveScript.Score.ToString();
+    }
+}
+using System.Collections;
+using UnityEngine;
+using TMPro; // veya UnityEngine.UI.Text
+
+public class Bank : MonoBehaviour
+{
+    [Header("Refs")]
+    [SerializeField] private GameManager _gameManager;
+    [SerializeField] private TextMeshProUGUI _promptText; // UI text (opsiyonel)
+
+    [Header("Config")]
+    [SerializeField] private float _triggerRadius = 2f;
+    [SerializeField] private float _robberyDuration = 5f;
+    [SerializeField] private string _robberyAnimParam = "Robbery";
+    [SerializeField] private bool _forceShowPromptForTest = false;
+    [SerializeField] private string _requiredTag = "RobberyZone"; // sadece bu tag'li objeler tetikleyecek
+
+    [Header("Hold to Rob")]
+    [SerializeField] private float _holdDuration = 2f; // E'ye basılı tutma süresi (saniye)
+    private float _holdTimer = 0f;
+
+    private SpinnerPlayer _player;
+    private bool _isRobbing;
+    private bool _canRob;
+
+    void Start()
+    {
+        _player = FindFirstObjectByType<SpinnerPlayer>();
+        if (_player == null)
+        {
+            Debug.LogError("[Bank] Player bulunamadı! Sahnede Player script'li obje olmalı.");
+        }
+        else
+        {
+            Debug.Log($"[Bank] Player bulundu: {_player.name} @ {_player.transform.position}");
+        }
+        
+        if (_promptText != null) 
+        {
+            _promptText.gameObject.SetActive(false);
+            Debug.Log("[Bank] Prompt text bulundu ve gizlendi.");
+        }
+        else
+        {
+            Debug.LogWarning("[Bank] Prompt text atanmamış!");
+        }
+
+        if (_gameManager == null)
+        {
+            Debug.LogError("[Bank] GameManager referansı atanmamış!");
+        }
+        else
+        {
+            Debug.Log("[Bank] GameManager bulundu.");
+        }
+
+        // BANK POZİSYONUNU LOGLA
+        Debug.Log($"[Bank] Bank pozisyonu (world): {transform.position}");
+        Debug.Log($"[Bank] Bank pozisyonu (local): {transform.localPosition}");
+        
+        // TEST: prompt'un kendisi görünür mü kontrolü
+        if (_promptText != null && _forceShowPromptForTest)
+        {
+            _promptText.text = "E'ye basınız (TEST)";
+            _promptText.gameObject.SetActive(true);
+            Debug.Log("[Bank TEST] Prompt zorla gösterildi.");
+        }
+
+        // Trigger collider kontrolü
+        var col = GetComponent<Collider>();
+        if (col == null)
+        {
+            Debug.LogError("[Bank] Bu objede Collider yok! Box/Sphere Collider ekleyin ve isTrigger=true yapın.");
+        }
+        else if (!col.isTrigger)
+        {
+            Debug.LogWarning("[Bank] Collider isTrigger=false! Trigger event çalışmaz, isTrigger=true yapın.");
+        }
+        else
+        {
+            Debug.Log($"[Bank] Trigger collider bulundu: {col.GetType().Name}");
+        }
+
+        // Tag kontrolü (opsiyonel ama önerilen)
+        if (!string.IsNullOrEmpty(_requiredTag) && !gameObject.CompareTag(_requiredTag))
+        {
+            Debug.LogWarning($"[Bank] Bu objenin tag'i '{gameObject.tag}' ama gerekli tag '{_requiredTag}'. Script devre dışı bırakılıyor.");
+            enabled = false; // bu Bank script'ini devre dışı bırak
+        }
+    }
+
+    void Update()
+    {
+        if (_player == null || _gameManager == null) return;
+        if (_gameManager.IsBankRobbed) return;
+        if (_isRobbing) return;
+
+        // artık mesafe hesaplaması yok; trigger event'leri _canRob'u yönetiyor
+
+        if (_promptText != null)
+        {
+            if (_canRob)
+            {
+                _promptText.gameObject.SetActive(true);
+
+                if (Input.GetKey(KeyCode.E))
+                {
+                    _holdTimer += Time.deltaTime;
+                    float pct = Mathf.Clamp01(_holdTimer / _holdDuration);
+                    int percent = Mathf.RoundToInt(pct * 100f);
+                    _promptText.text = $"E'ye basılı tutun: {percent}%";
+
+                    if (_holdTimer >= _holdDuration && !_isRobbing)
+                    {
+                        StartCoroutine(RobberyRoutine());
+                        _holdTimer = 0f;
+                    }
+                }
+                else
+                {
+                    _holdTimer = 0f;
+                    _promptText.text = "E'ye basınız";
+                }
+            }
+            else
+            {
+                _holdTimer = 0f;
+                _promptText.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    private IEnumerator RobberyRoutine()
+    {
+        _isRobbing = true;
+
+        // UI text değiştir
+        if (_promptText != null)
+            _promptText.text = "Soygun yapılıyor...";
+
+        // Player hareketi durdur (opsiyonel: CharacterController/NavMeshAgent disable)
+        var cc = _player.GetComponent<CharacterController>();
+        var agent = _player.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        if (cc != null) cc.enabled = false;
+        if (agent != null) agent.enabled = false;
+
+        // Animasyon başlat (Animator'da trigger kullan)
+        var anim = _player.GetComponentInChildren<Animator>();
+        if (anim != null)
+        {
+            // Trigger kullan:
+            anim.SetTrigger(_robberyAnimParam);
+        }
+
+        // animasyon süresince bekle
+        yield return new WaitForSeconds(_robberyDuration);
+
+        // Hareketi geri aç
+        if (cc != null) cc.enabled = true;
+        if (agent != null) agent.enabled = true;
+
+        // Soygun tamamlandı
+        _gameManager.IsBankRobbed = true;
+        _gameManager.EnablePortal();
+
+        if (_promptText != null)
+        {
+            _promptText.text = "Soygun başarılı! Kırmızı noktaya ilerleyip haritayı tamamlayın.";
+            yield return new WaitForSeconds(3f);
+            _promptText.gameObject.SetActive(false);
+        }
+
+        _isRobbing = false;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, _triggerRadius);
+    }
+
+    void OnDrawGizmos()
+    {
+        // Trigger radius'u sarı tel küre olarak göster
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, _triggerRadius);
+        
+        // Bank'in pozisyonunu yeşil küp olarak göster
+        Gizmos.color = Color.green;
+        Gizmos.DrawCube(transform.position, Vector3.one * 0.5f);
+    }
+
+    // Yeni: trigger eventleri ile _canRob yönetimi (daha fazla debug)
+    private void OnTriggerEnter(Collider other)
+    {
+        Debug.Log($"[Bank] OnTriggerEnter çağrıldı: {other.gameObject.name}");
+        
+        if (other.TryGetComponent<SpinnerPlayer>(out _))
+        {
+            _canRob = true;
+            Debug.Log("[Bank] Player trigger'a girdi - _canRob = true");
+            
+            if (_promptText != null)
+            {
+                _promptText.gameObject.SetActive(true);
+                _promptText.text = "E'ye basınız";
+                Debug.Log("[Bank] Prompt text aktif edildi.");
+            }
+            else
+            {
+                Debug.LogError("[Bank] _promptText NULL!");
+            }
+        }
+        else if (other.CompareTag("Player"))
+        {
+            // Alternatif: SpinnerPlayer component yoksa tag ile kontrol
+            _canRob = true;
+            Debug.Log("[Bank] Player (tag ile) trigger'a girdi - _canRob = true");
+            
+            if (_promptText != null)
+            {
+                _promptText.gameObject.SetActive(true);
+                _promptText.text = "E'ye basınız";
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"[Bank] Trigger'a giren obje Player değil: {other.gameObject.name}");
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        Debug.Log($"[Bank] OnTriggerExit çağrıldı: {other.gameObject.name}");
+        
+        if (other.TryGetComponent<SpinnerPlayer>(out _) || other.CompareTag("Player"))
+        {
+            _canRob = false;
+            _holdTimer = 0f;
+            Debug.Log("[Bank] Player trigger'dan çıktı - _canRob = false");
+            
+            if (_promptText != null)
+            {
+                _promptText.gameObject.SetActive(false);
+            }
+        }
+    }
+}
+using UnityEngine;
+
+public class Bullet : MonoBehaviour
+{
+    public float speed = 20f;
+    public float lifeTime = 10f;
+
+    void Start()
+    {
+        Destroy(gameObject, lifeTime); 
+    }
+
+    void Update()
+    {
+        transform.Translate(speed * Time.deltaTime * Vector3.forward);
+    }
+    void OnCollisionEnter(Collision collision)
+    {
+        Debug.Log($"Bullet hit: {collision.transform.name}");
+        Destroy(gameObject);
+    }
+}
+using UnityEngine;
+
+public class Crosshair : MonoBehaviour
+{
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        //Cursor.visible = false;
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        this.transform.position=Input.mousePosition;
+    }
+}
+using UnityEngine;
+
+public class Destroy : MonoBehaviour
+{
+    [SerializeField] float DestroyTime = 0.05f;
+    void Start()
+    {
+       Destroy(gameObject, DestroyTime); 
+    }
+
+  
+}
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class EndpointHandler : MonoBehaviour
+{
+    [SerializeField] private GameManager gameManager;
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (!other.CompareTag("Player")) return;
+
+        // Sadece sahne geçişini tetikle; konumlandırmayı GameManager yapacak.
+        if (gameManager != null)
+        {
+            gameManager.PortalEntered();
+        }
+        else
+        {
+            Debug.LogError("GameManager not found in the scene.");
+        }
+    }
+}
+using System;
+using NUnit.Framework;
+using Pdays.Scripts;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using System.Linq;
+using System.Collections; // ADDED
+
+public class GameManager : MonoBehaviour
+{
+    private SpinnerPlayer _player;
+    private GameObject _playerStart;
+
+    private bool _isBankRobbed;
+
+    public bool IsBankRobbed
+    {
+        get => _isBankRobbed;
+        set => _isBankRobbed = value;
+    }
+
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+    }
+
+    public void LoadScene(string sceneName)
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        SceneManager.LoadScene(sceneName);
+    }
+
+    public void PortalEntered()
+    {
+        if (SceneManager.GetActiveScene().name == "Level1")
+        {
+            LoadScene("Level2");
+            return;
+        }        
+        
+        if (SceneManager.GetActiveScene().name == nameof(Scenes.Level_2))
+        {
+            Destroy(_player.gameObject);
+            Destroy(gameObject);
+            
+            LoadScene(nameof(Scenes.MainMenu));
+
+            return;
+        }
+    }
+    
+    void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, LoadSceneMode mode)
+    {
+        if (_player == null)
+            _player = FindFirstObjectByType<SpinnerPlayer>();
+
+        // Sahne objeleri yerleşsin diye coroutine ile spawn yap
+        StartCoroutine(PlacePlayerStartRoutine());
+
+        // Tek seferlik
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void ToPlayerStart()
+    {
+        if (_player == null)
+            _player = FindFirstObjectByType<SpinnerPlayer>();
+        if (_player == null) return;
+
+        var scene = SceneManager.GetActiveScene();
+        string sceneSpecific = scene.name + "_PlayerStart";
+        GameObject chosen = GameObject.Find(sceneSpecific);
+
+        if (chosen == null)
+        {
+            var all = Resources.FindObjectsOfTypeAll<Transform>()
+                .Where(t =>
+                    t.gameObject.activeInHierarchy &&
+                    t.gameObject.scene == scene &&
+                    t.name == "PlayerStart")
+                .Select(t => t.gameObject)
+                .ToList();
+
+            if (all.Count == 1)
+            {
+                chosen = all[0];
+            }
+            else if (all.Count > 1)
+            {
+                chosen = all
+                    .OrderBy(go => GetHierarchyPath(go.transform))
+                    .First();
+
+                Debug.LogWarning(
+                    "[GameManager] Birden fazla 'PlayerStart' bulundu. Deterministik seçim yapıldı:\n" +
+                    string.Join("\n", all.Select(go => "- " + GetHierarchyPath(go.transform))) +
+                    $"\nSeçilen: {GetHierarchyPath(chosen.transform)}");
+            }
+        }
+
+        if (chosen == null)
+        {
+            Debug.LogWarning($"[GameManager] Spawn bulunamadı. '{sceneSpecific}' veya 'PlayerStart' ekleyin.");
+            return;
+        }
+
+        var cc = _player.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+
+        var pos = chosen.transform.position; pos.y += 0.03f;
+        _player.transform.SetPositionAndRotation(pos, chosen.transform.rotation);
+
+        var agent = _player.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        if (agent != null) agent.Warp(_player.transform.position);
+
+        if (cc != null) cc.enabled = true;
+
+        Debug.Log($"[GameManager] Spawn -> {GetHierarchyPath(chosen.transform)} @ {chosen.transform.position}");
+    }
+
+    private static string GetHierarchyPath(Transform t)
+    {
+        System.Text.StringBuilder sb = new(t.name);
+        while (t.parent != null) { t = t.parent; sb.Insert(0, t.name + "/"); }
+        return sb.ToString();
+    }
+
+    public void EnablePortal()
+    {
+        Debug.Log("[GameManager] EnablePortal çağrıldı!");
+        
+        // Portal objesini bul ve aktif et
+        var portal = GameObject.Find("Portal");
+        if (portal != null)
+        {
+            portal.SetActive(true);
+            Debug.Log("[GameManager] Portal aktif edildi.");
+        }
+        else
+        {
+            Debug.LogWarning("[GameManager] Portal objesi bulunamadı!");
+        }
+    }
+
+    // ADDED: Robust spawn routine (bekle + birkaç frame final konum uygula)
+    private IEnumerator PlacePlayerStartRoutine()
+    {
+        // 1 frame bekle
+        yield return null;
+
+        if (_player == null)
+            _player = FindFirstObjectByType<SpinnerPlayer>();
+        if (_player == null) yield break;
+
+        // Seçim: <SceneName>_PlayerStart -> tek "PlayerStart" -> deterministik seçim
+        var scene = SceneManager.GetActiveScene();
+        string sceneSpecific = scene.name + "_PlayerStart";
+        GameObject chosen = GameObject.Find(sceneSpecific);
+
+        if (chosen == null)
+        {
+            var all = Resources.FindObjectsOfTypeAll<Transform>()
+                .Where(t =>
+                    t.gameObject.activeInHierarchy &&
+                    t.gameObject.scene == scene &&
+                    t.name == "PlayerStart")
+                .Select(t => t.gameObject)
+                .ToList();
+
+            if (all.Count == 1)
+            {
+                chosen = all[0];
+            }
+            else if (all.Count > 1)
+            {
+                chosen = all.OrderBy(go => GetHierarchyPath(go.transform)).First();
+                Debug.LogWarning(
+                    "[GameManager] Birden fazla 'PlayerStart' bulundu. Deterministik seçim yapıldı:\n" +
+                    string.Join("\n", all.Select(go => "- " + GetHierarchyPath(go.transform))) +
+                    $"\nSeçilen: {GetHierarchyPath(chosen.transform)}");
+            }
+        }
+
+        if (chosen == null)
+        {
+            Debug.LogWarning($"[GameManager] Spawn bulunamadı. '{sceneSpecific}' veya 'PlayerStart' ekleyin.");
+            yield break;
+        }
+
+        var cc = _player.GetComponent<CharacterController>();
+        var agent = _player.GetComponent<UnityEngine.AI.NavMeshAgent>();
+
+        if (cc != null) cc.enabled = false;
+        if (agent != null) agent.enabled = false;
+
+        // Birkaç frame üst üste uygula (diğer sistemler ezemesin)
+        for (int i = 0; i < 3; i++)
+        {
+            var pos = chosen.transform.position; pos.y += 0.03f;
+            _player.transform.SetPositionAndRotation(pos, chosen.transform.rotation);
+            yield return new WaitForEndOfFrame();
+        }
+
+        if (agent != null)
+        {
+            agent.enabled = true;
+            agent.Warp(_player.transform.position);
+        }
+        if (cc != null) cc.enabled = true;
+
+        Debug.Log($"[GameManager] Spawn -> {GetHierarchyPath(chosen.transform)} @ {chosen.transform.position}");
+    }
+}
+using Pdays.Scripts;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+public class MainMenuUI : MonoBehaviour
+{
+    [SerializeField]
+    private UIDocument _document;
+    
+    [SerializeField]
+    private GameManager _gameManager;
+    
+    void OnEnable()
+    {
+        VisualElement root = _document.rootVisualElement;
+
+        Button startBtn = root.Q<Button>("StartBtn");
+
+        startBtn.clicked += () =>
+        {
+            _gameManager.LoadScene(nameof(Scenes.Level_1));
+        };
+    }
+}
+using UnityEngine;
+using StarterAssets;
+using Unity.VisualScripting;
+using UnityEditor.Experimental.GraphView;
+using PoliceCharacter.FSM;
+public class PlayerShootingManager : MonoBehaviour
+{
+    [SerializeField] Transform MuzzleSpawn;
+    [SerializeField] Transform BulletPos;
+    [SerializeField] GameObject MuzzleFlash;
+    [SerializeField] GameObject Bullet;
+    [SerializeField] GameObject BloodFX;
+    [SerializeField] EnemyAiStateManager aimanager;
+    [SerializeField] AudioClip SingleShoot;
+    StarterAssetsInputs _input;
+
+    AudioSource playerAudio;
+     RaycastHit hit;
+    readonly float BulletSpeed = 10f;
+    private void Start()
+    {
+        if (Camera.main != null)
+            Debug.Log($"Main camera detected: {Camera.main.name}");
+        else
+            Debug.LogError("No MainCamera found! Check your tags.");
+        _input =GetComponent<StarterAssetsInputs>();
+
+        playerAudio = GetComponent<AudioSource>();
+    }
+    // Update is called once per frame
+    void Update()
+    {
+        if(_input.aim && _input.shoot)
+        {
+            playerAudio.clip = SingleShoot;
+            playerAudio.Play();
+            Instantiate(MuzzleFlash,MuzzleSpawn.position,MuzzleSpawn.rotation);
+            SaveScript.AmmoAmt--;
+            Fire();   
+        }
+    }
+
+   
+
+    void Fire()
+    {
+        var(direction, target, targetname, hitNormal) = GetDirection();
+        GameObject bullet = Instantiate(Bullet, BulletPos.position, BulletPos.rotation);
+        if (bullet.TryGetComponent<Rigidbody>(out var rb)) 
+        {
+            rb.AddForce(direction * BulletSpeed, ForceMode.VelocityChange);
+        }
+        if (targetname == "EnemyAi")
+        {
+            Debug.Log($"Target Name:[{targetname}]");
+            Instantiate(BloodFX, target, Quaternion.LookRotation(hitNormal));
+            aimanager.SwitchState(aimanager.OnShootState);
+
+            SaveScript.EnemyHealth--;
+            if(SaveScript.EnemyHealth==0)
+            {
+                aimanager.SwitchState(aimanager.DeathState);
+            }
+        }
+
+    }
+
+    (Vector3,Vector3,string,Vector3) GetDirection()
+    {
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        Vector3 targetPoint;
+        bool isHit = false;
+        if (Physics.Raycast(ray, out hit, 1000))
+        {
+            targetPoint = hit.point;
+            isHit = true;
+        }
+        else
+        {
+            // si rien n'est touch , tire tr s loin dans la direction de la cam ra
+            targetPoint = ray.origin + ray.direction * 1000f;
+        }
+        Vector3 diretion= (targetPoint- BulletPos.position).normalized;
+        
+        return (diretion,targetPoint,hit.transform.tag,isHit? hit.normal: Vector3.forward);
+    }
+}
+namespace Pdays.Scripts
+{
+    public enum Scenes {
+        Level_1,
+        Level_2,
+        MainMenu
+    }
+}
+using UnityEngine;
+
+public class SpinnerPlayer : MonoBehaviour
+{
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+    }
+   
+}
+using System;
+using Unity.VisualScripting;
+using UnityEngine;
+
+public class Teleport : MonoBehaviour
+{
+    [SerializeField, Tooltip("Teleport hedef Transform'u")]
+    private Transform destination; // Her sahnede sadece bunu ata
+
+    [SerializeField, Tooltip("Çarpışan nesnenin beklenen Tag'i")]
+    private string playerTag = "Player";
+
+    private void Reset()
+    {
+        // Bileşen eklendiğinde varsayılanları doldur
+        if (string.IsNullOrEmpty(playerTag)) playerTag = "Player";
+        if (destination == null)
+        {
+            var child = transform.Find("Destination");
+            if (child != null) destination = child;
+        }
+    }
+
+    private void OnValidate()
+    {
+        // Inspector değiştikçe varsayılanı koru
+        if (destination == null)
+        {
+            var child = transform.Find("Destination");
+            if (child != null) destination = child;
+        }
+
+        if (string.IsNullOrEmpty(playerTag))
+            playerTag = "Player";
+    }
+
+    private void Start()
+    {
+        if (destination == null)
+        {
+            Debug.LogError("[Teleport]: 'destination' atanmadı.", this);
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (destination == null) return;
+
+        // Tag boşsa güvenli şekilde varsayılanı kullan
+        if (string.IsNullOrEmpty(playerTag))
+            playerTag = "Player";
+
+        if (!other.CompareTag(playerTag)) return;
+
+        var cc = other.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+
+        other.transform.SetPositionAndRotation(destination.position, destination.rotation);
+
+        if (cc != null) cc.enabled = true;
+    }
+}
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace StarterAssets
+{
+	public class StarterAssetsInputs : MonoBehaviour
+	{
+		[Header("Character Input Values")]
+		public Vector2 move;
+		public Vector2 look;
+		public bool jump;
+		public bool sprint;
+        public bool aim;  // 👈 Ajouté
+		public bool rob;
+		public bool shoot;
+
+
+        [Header("Movement Settings")]
+		public bool analogMovement;
+
+		[Header("Mouse Cursor Settings")]
+		public bool cursorLocked = true;
+		public bool cursorInputForLook = true;
+
+#if ENABLE_INPUT_SYSTEM
+		public void OnMove(InputValue value)
+		{
+			MoveInput(value.Get<Vector2>());
+		}
+
+		public void OnLook(InputValue value)
+		{
+			if(cursorInputForLook)
+			{
+				LookInput(value.Get<Vector2>());
+			}
+		}
+
+		public void OnJump(InputValue value)
+		{
+			JumpInput(value.isPressed);
+		}
+
+		public void OnSprint(InputValue value)
+		{
+			SprintInput(value.isPressed);
+		}
+        public void OnAim(InputValue value) => AimInput(value.isPressed);
+        public void OnRob(InputValue value) => RobInput(value.isPressed);
+
+		public void OnShoot(InputValue value) => ShootInput(value.isPressed);
+#endif
+
+
+        public void MoveInput(Vector2 newMoveDirection)
+		{
+			move = newMoveDirection;
+		} 
+
+		public void LookInput(Vector2 newLookDirection)
+		{
+			look = newLookDirection;
+		}
+
+		public void JumpInput(bool newJumpState)
+		{
+			jump = newJumpState;
+		}
+
+        public void SprintInput(bool newSprintState)
+		{
+			sprint = newSprintState;
+		}
+
+        public void AimInput(bool newAimState)
+		{
+			aim= newAimState;
+
+        }
+        public void RobInput(bool newRobState)
+        {
+            rob = newRobState;
+
+        }
+
+
+		public void ShootInput(bool newShoot)
+		{
+			shoot= newShoot;	
+		}
+
+  //      private void OnApplicationFocus(bool hasFocus)
+		//{
+		//	SetCursorState(cursorLocked);
+		//}
+
+		private void SetCursorState(bool newState)
+		{
+			if (aim)
+			{
+				Cursor.lockState = CursorLockMode.Locked;
+				return;
+			}
+			Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
+		}
+	}
+	
+}
+using UnityEngine;
+
+public class BasicRigidBodyPush : MonoBehaviour
+{
+	public LayerMask pushLayers;
+	public bool canPush;
+	[Range(0.5f, 5f)] public float strength = 1.1f;
+
+	private void OnControllerColliderHit(ControllerColliderHit hit)
+	{
+		if (canPush) PushRigidBodies(hit);
+	}
+
+	private void PushRigidBodies(ControllerColliderHit hit)
+	{
+		// https://docs.unity3d.com/ScriptReference/CharacterController.OnControllerColliderHit.html
+
+		// make sure we hit a non kinematic rigidbody
+		Rigidbody body = hit.collider.attachedRigidbody;
+		if (body == null || body.isKinematic) return;
+
+		// make sure we only push desired layer(s)
+		var bodyLayerMask = 1 << body.gameObject.layer;
+		if ((bodyLayerMask & pushLayers.value) == 0) return;
+
+		// We dont want to push objects below us
+		if (hit.moveDirection.y < -0.3f) return;
+
+		// Calculate push direction from move direction, horizontal motion only
+		Vector3 pushDir = new Vector3(hit.moveDirection.x, 0.0f, hit.moveDirection.z);
+
+		// Apply the push and take strength into account
+		body.AddForce(pushDir * strength, ForceMode.Impulse);
+	}
+}
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM 
+using UnityEngine.InputSystem;
+#endif
+
+/* Note: animations are called via the controller for both the character and capsule using animator null checks
+ */
+
+namespace StarterAssets
+{
+    [RequireComponent(typeof(CharacterController))]
+#if ENABLE_INPUT_SYSTEM 
+    [RequireComponent(typeof(PlayerInput))]
+#endif
+    public class ThirdPersonController : MonoBehaviour
+    {
+        [Header("Player")]
+        [Tooltip("Move speed of the character in m/s")]
+        public float MoveSpeed = 2.0f;
+
+        [Tooltip("Sprint speed of the character in m/s")]
+        public float SprintSpeed = 5.335f;
+
+        [Tooltip("How fast the character turns to face movement direction")]
+        //[Range(0.0f, 0.3f)]
+        public float RotationSmoothTime = 0.7f;
+
+        [Tooltip("Acceleration and deceleration")]
+        public float SpeedChangeRate = 10.0f;
+
+        public AudioClip LandingAudioClip;
+        public AudioClip[] FootstepAudioClips;
+        [Range(0, 1)] public float FootstepAudioVolume = 0.5f;
+
+        [Space(10)]
+        [Tooltip("The height the player can jump")]
+        public float JumpHeight = 1.2f;
+
+        [Tooltip("The character uses its own PlayerGravity value. The engine default is -9.81f")]
+        public float Gravity = -15.0f;
+
+        [Space(10)]
+        [Tooltip("Time required to pass before being able to jump again. Set to 0f to instantly jump again")]
+        public float JumpTimeout = 0.50f;
+
+        [Tooltip("Time required to pass before entering the fall state. Useful for walking down stairs")]
+        public float FallTimeout = 0.15f;
+
+        [Header("Player Grounded")]
+        [Tooltip("If the character is grounded or not. Not part of the CharacterController built in grounded check")]
+        public bool Grounded = true;
+
+        [Tooltip("Useful for rough ground")]
+        public float GroundedOffset = -0.14f;
+
+        [Tooltip("The radius of the grounded check. Should match the radius of the CharacterController")]
+        public float GroundedRadius = 0.28f;
+
+        [Tooltip("What layers the character uses as ground")]
+        public LayerMask GroundLayers;
+
+        [Header("Cinemachine")]
+        [Tooltip("The follow target set in the Cinemachine Virtual Camera that the camera will follow")]
+        public GameObject CinemachineCameraTarget;
+
+        [Tooltip("How far in degrees can you move the camera up")]
+        public float TopClamp = 70.0f;
+
+        [Tooltip("How far in degrees can you move the camera down")]
+        public float BottomClamp = -30.0f;
+
+        [Tooltip("Additional degress to override the camera. Useful for fine tuning camera position when locked")]
+        public float CameraAngleOverride = 0.0f;
+
+        [Tooltip("For locking the camera position on all axis")]
+        public bool LockCameraPosition = false;
+
+        // cinemachine
+        private float _cinemachineTargetYaw;
+        private float _cinemachineTargetPitch;
+
+        // player
+        private float _speed;
+        private float _animationBlend;
+        private float _targetRotation = 0.0f;
+        private float _rotationVelocity;
+        private float _verticalVelocity;
+        private float _terminalVelocity = 53.0f;
+
+        // timeout deltatime
+        private float _jumpTimeoutDelta;
+        private float _fallTimeoutDelta;
+
+        // animation IDs
+        private int _animIDSpeed;
+        private int _animIDGrounded;
+        private int _animIDJump;
+        private int _animIDFreeFall;
+        private int _animIDMotionSpeed;
+
+#if ENABLE_INPUT_SYSTEM 
+        private PlayerInput _playerInput;
+#endif
+        private Animator _animator;
+        private CharacterController _controller;
+        private StarterAssetsInputs _input;
+        private GameObject _mainCamera;
+
+        private const float _threshold = 0.01f;
+
+        private bool _hasAnimator;
+
+        private bool IsCurrentDeviceMouse
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                return _playerInput.currentControlScheme == "KeyboardMouse";
+#else
+				return false;
+#endif
+            }
+        }
+
+
+        private void Awake()
+        {
+            // get a reference to our main camera
+            if (_mainCamera == null)
+            {
+                _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
+            }
+        }
+
+        private void Start()
+        {
+            _cinemachineTargetYaw = CinemachineCameraTarget.transform.rotation.eulerAngles.y;
+
+            _hasAnimator = TryGetComponent(out _animator);
+            _controller = GetComponent<CharacterController>();
+            _input = GetComponent<StarterAssetsInputs>();
+#if ENABLE_INPUT_SYSTEM 
+            _playerInput = GetComponent<PlayerInput>();
+#else
+			Debug.LogError( "Starter Assets package is missing dependencies. Please use Tools/Starter Assets/Reinstall Dependencies to fix it");
+#endif
+
+            AssignAnimationIDs();
+
+            // reset our timeouts on start
+            _jumpTimeoutDelta = JumpTimeout;
+            _fallTimeoutDelta = FallTimeout;
+        }
+
+        private void Update()
+        {
+            _hasAnimator = TryGetComponent(out _animator);
+
+            JumpAndGravity();
+            GroundedCheck();
+            Move();
+        }
+
+        private void LateUpdate()
+        {
+            CameraRotation();
+        }
+
+        private void AssignAnimationIDs()
+        {
+            _animIDSpeed = Animator.StringToHash("Speed");
+            _animIDGrounded = Animator.StringToHash("Grounded");
+            _animIDJump = Animator.StringToHash("Jump");
+            _animIDFreeFall = Animator.StringToHash("FreeFall");
+            _animIDMotionSpeed = Animator.StringToHash("MotionSpeed");
+        }
+
+        private void GroundedCheck()
+        {
+            // set sphere position, with offset
+            Vector3 spherePosition = new (transform.position.x, transform.position.y - GroundedOffset,
+                transform.position.z);
+            Grounded = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers,
+                QueryTriggerInteraction.Ignore);
+
+            // update animator if using character
+            if (_hasAnimator)
+            {
+                _animator.SetBool(_animIDGrounded, Grounded);
+            }
+        }
+
+        private void CameraRotation()
+        {
+            // if there is an input and camera position is not fixed
+            if (_input.look.sqrMagnitude >= _threshold && !LockCameraPosition)
+            {
+                //Don't multiply mouse input by Time.deltaTime;
+                float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
+
+                _cinemachineTargetYaw += _input.look.x * deltaTimeMultiplier;
+                _cinemachineTargetPitch += _input.look.y * deltaTimeMultiplier;
+            }
+
+            // clamp our rotations so our values are limited 360 degrees
+            _cinemachineTargetYaw = ClampAngle(_cinemachineTargetYaw, -180, 180);
+            _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
+
+            // Cinemachine will follow this target
+            CinemachineCameraTarget.transform.rotation = Quaternion.Euler(_cinemachineTargetPitch + CameraAngleOverride,
+                _cinemachineTargetYaw, 0.0f);
+        }
+
+
+        private void Move()
+        {
+            // set target speed based on move speed, sprint speed and if sprint is pressed
+            float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+
+            // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
+
+            // note: Vector2's == operator uses approximation so is not floating point error prone, and is cheaper than magnitude
+            // if there is no input, set the target speed to 0
+            if (_input.move == Vector2.zero) targetSpeed = 0.0f;
+
+            // a reference to the players current horizontal Velocity
+            float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
+
+            float speedOffset = 0.1f;
+            float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
+
+            // accelerate or decelerate to target speed
+            if (currentHorizontalSpeed < targetSpeed - speedOffset ||
+                currentHorizontalSpeed > targetSpeed + speedOffset)
+            {
+                // creates curved result rather than a linear one giving a more organic speed change
+                // note T in Lerp is clamped, so we don't need to clamp our speed
+                _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude,
+                    Time.deltaTime * SpeedChangeRate);
+
+                // round speed to 3 decimal places
+                _speed = Mathf.Round(_speed * 1000f) / 1000f;
+            }
+            else
+            {
+                _speed = targetSpeed;
+            }
+
+            _animationBlend = Mathf.Lerp(_animationBlend, targetSpeed, Time.deltaTime * SpeedChangeRate);
+            if (_animationBlend < 0.01f) _animationBlend = 0f;
+
+            // normalise input direction
+            Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
+
+            // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
+            // if there is a move input rotate player when the player is moving
+            if (_input.move != Vector2.zero)
+            {
+                _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
+                                  _mainCamera.transform.eulerAngles.y;
+                float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
+                    RotationSmoothTime);
+
+                // rotate to face input direction relative to camera position
+                transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
+            }
+
+
+            Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
+
+            // move the player
+            _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
+                             new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+
+            // update animator if using character
+            if (_hasAnimator)
+            {
+                _animator.SetFloat(_animIDSpeed, _animationBlend);
+                _animator.SetFloat(_animIDMotionSpeed, inputMagnitude);
+            }
+        }
+
+        private void JumpAndGravity()
+        {
+            if (Grounded)
+            {
+                // reset the fall timeout timer
+                _fallTimeoutDelta = FallTimeout;
+
+                // update animator if using character
+                if (_hasAnimator)
+                {
+                    _animator.SetBool(_animIDJump, false);
+                    _animator.SetBool(_animIDFreeFall, false);
+                }
+
+                // stop our Velocity dropping infinitely when grounded
+                if (_verticalVelocity < 0.0f)
+                {
+                    _verticalVelocity = -2f;
+                }
+
+                // Jump
+                if (_input.jump && _jumpTimeoutDelta <= 0.0f)
+                {
+                    // the square root of H * -2 * G = how much Velocity needed to reach desired height
+                    _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+
+                    // update animator if using character
+                    if (_hasAnimator)
+                    {
+                        _animator.SetBool(_animIDJump, true);
+                    }
+                }
+
+                // jump timeout
+                if (_jumpTimeoutDelta >= 0.0f)
+                {
+                    _jumpTimeoutDelta -= Time.deltaTime;
+                }
+            }
+            else
+            {
+                // reset the jump timeout timer
+                _jumpTimeoutDelta = JumpTimeout;
+
+                // fall timeout
+                if (_fallTimeoutDelta >= 0.0f)
+                {
+                    _fallTimeoutDelta -= Time.deltaTime;
+                }
+                else
+                {
+                    // update animator if using character
+                    if (_hasAnimator)
+                    {
+                        _animator.SetBool(_animIDFreeFall, true);
+                    }
+                }
+
+                // if we are not grounded, do not jump
+                _input.jump = false;
+            }
+
+            // apply PlayerGravity over time if under terminal (multiply by delta time twice to linearly speed up over time)
+            if (_verticalVelocity < _terminalVelocity)
+            {
+                _verticalVelocity += Gravity * Time.deltaTime;
+            }
+        }
+
+        private static float ClampAngle(float lfAngle, float lfMin, float lfMax)
+        {
+            if (lfAngle < -180f) lfAngle += 180;
+            if (lfAngle > 180) lfAngle -= 180f;
+            return Mathf.Clamp(lfAngle, lfMin, lfMax);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Color transparentGreen = new Color(0.0f, 1.0f, 0.0f, 0.35f);
+            Color transparentRed = new Color(1.0f, 0.0f, 0.0f, 0.35f);
+
+            if (Grounded) Gizmos.color = transparentGreen;
+            else Gizmos.color = transparentRed;
+
+            // when selected, draw a gizmo in the position of, and matching radius of, the grounded collider
+            Gizmos.DrawSphere(
+                new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z),
+                GroundedRadius);
+        }
+
+        private void OnFootstep(AnimationEvent animationEvent)
+        {
+            if (animationEvent.animatorClipInfo.weight > 0.5f)
+            {
+                if (FootstepAudioClips.Length > 0)
+                {
+                    var index = Random.Range(0, FootstepAudioClips.Length);
+                    AudioSource.PlayClipAtPoint(FootstepAudioClips[index], transform.TransformPoint(_controller.center), FootstepAudioVolume);
+                }
+            }
+        }
+
+        private void OnLand(AnimationEvent animationEvent)
+        {
+            if (animationEvent.animatorClipInfo.weight > 0.5f)
+            {
+                AudioSource.PlayClipAtPoint(LandingAudioClip, transform.TransformPoint(_controller.center), FootstepAudioVolume);
+            }
+        }
+    }
+}
