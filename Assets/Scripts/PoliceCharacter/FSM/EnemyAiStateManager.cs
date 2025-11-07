@@ -40,6 +40,8 @@ namespace PoliceCharacter.FSM
         public float snapSpeed = 5f;            
         public float settleDelay = 0.1f;
         public bool deathHandled = false;
+        [SerializeField] AudioClip _deathsound;
+        AudioSource _deathaudio;
 
         [Header("Settings AI")]
         public Transform[] patrolpoints;
@@ -59,6 +61,7 @@ namespace PoliceCharacter.FSM
            Agent = GetComponent<NavMeshAgent>();
            NavObstacle = GetComponent<NavMeshObstacle>();
            controller= GetComponent<CharacterController>();
+            _deathaudio= GetComponent<AudioSource>();
             NavObstacle.enabled = false;
            CurrentState = IdleState;
            SwitchState(CurrentState);
@@ -174,9 +177,14 @@ namespace PoliceCharacter.FSM
             return false;
         }
 
-        void Gravity()
+        public void DeathSound()
         {
-            
+            _deathaudio.clip = _deathsound;
+            _deathaudio.Play();
+        }
+        public void DestroyEnemy(float latence)
+        {
+            GameObject.Destroy(gameObject,latence);
         }
     }
 
