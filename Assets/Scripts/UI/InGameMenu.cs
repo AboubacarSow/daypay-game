@@ -6,8 +6,9 @@ using UnityEngine.SceneManagement;
 public class PauseMenu : MonoBehaviour
 {
     public static bool GameIsPaused = false;
-    public GameObject pauseMenuUI;
+    public GameObject InGameMenuUI;
     private CameraController cameraScript;
+    public GameObject gameOverMenu;
 
     void Start()
     {
@@ -17,6 +18,11 @@ public class PauseMenu : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (SaveScript.Health <= 0)
+        {
+            TriggerGameOver();
+        }
+        
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (GameIsPaused)
@@ -30,6 +36,18 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
+    void TriggerGameOver()
+    {
+        if (gameOverMenu.activeSelf) return;
+
+        Time.timeScale = 0f;
+
+        gameOverMenu.SetActive(true);
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
     public void Resume()
     {
         Cursor.lockState = CursorLockMode.Locked;
@@ -37,7 +55,7 @@ public class PauseMenu : MonoBehaviour
         if (cameraScript != null) cameraScript.enabled = true;
 
         Time.timeScale = 1f;
-        pauseMenuUI.SetActive(false);
+        InGameMenuUI.SetActive(false);
         GameIsPaused = false;
     }
 
@@ -48,7 +66,7 @@ public class PauseMenu : MonoBehaviour
         if (cameraScript != null) cameraScript.enabled = false;
 
         Time.timeScale = 0f;
-        pauseMenuUI.SetActive(true);
+        InGameMenuUI.SetActive(true);
         GameIsPaused = true;
     }
 
