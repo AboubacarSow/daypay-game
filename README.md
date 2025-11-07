@@ -21,6 +21,9 @@ Oyuncumuz görevleri tamamlar, güvenlik sistemlerini aşar ve polis müdahalesi
 ---
 # Sistem Geliştirme Şemamız
 [![ff}](https://i.hizliresim.com/1hss5wd.jpeg)](https://hizliresim.com/1hss5wd)
+
+---
+
 # Oyun Mekanikleri Blog Diyagramı
 
 ```mermaid
@@ -67,7 +70,7 @@ graph TD;
 3. **Oyun İçi UI (HUD):**
    - Health, Ammo ve Score göstergeleri bulunur.
 4. **Duraklatma Menüsü (Pause Menu):**
-   - "Esc" Tuşuna basarak oyuncunun oyunu durdurup ayarlara erişmesini sağlar.
+   - "Esc" Tuşuna basarak oyuncunun oyunu durdurup ayarlara,çıkışa ve devam etme erişmini sağlar.
 5. **Soygun Animasyonu**
    - Kasanın yanına geldiğimiz zaman e tuşuna basılı tutunuz yazısı çıkıp soygunu gerçekleştirdikten sonra oyunu bitirmek adına kırmızı noktaya gitme komutu veriliyor.
 
