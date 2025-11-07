@@ -13,7 +13,6 @@ namespace PoliceCharacter.FSM.States
             stateManager.Agent.enabled=false;
             stateManager.Animator.CrossFade("Idle", 0.1f);
             _idleTimer = 0f;
-            Debug.Log("Idle state hitted");
         }
 
         public override void ExitState(EnemyAiStateManager stateManager)

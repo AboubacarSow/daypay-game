@@ -8,6 +8,7 @@ namespace PoliceCharacter.FSM
         public abstract void UpdateState(EnemyAiStateManager stateManager);
 
         public abstract void ExitState(EnemyAiStateManager stateManager);
+     
     }
 
 }
