@@ -91,16 +91,16 @@ namespace StarterAssets
 			shoot= newShoot;	
 		}
 
-        private void OnApplicationFocus(bool hasFocus)
-		{
-			SetCursorState(cursorLocked);
-		}
+  //      private void OnApplicationFocus(bool hasFocus)
+		//{
+		//	SetCursorState(cursorLocked);
+		//}
 
 		private void SetCursorState(bool newState)
 		{
 			if (aim)
 			{
-				Cursor.lockState = CursorLockMode.None;
+				Cursor.lockState = CursorLockMode.Locked;
 				return;
 			}
 			Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
