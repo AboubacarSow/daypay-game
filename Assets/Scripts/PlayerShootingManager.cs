@@ -2,6 +2,7 @@ using UnityEngine;
 using StarterAssets;
 using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
+using PoliceCharacter.FSM;
 public class PlayerShootingManager : MonoBehaviour
 {
     [SerializeField] Transform MuzzleSpawn;
@@ -9,7 +10,7 @@ public class PlayerShootingManager : MonoBehaviour
     [SerializeField] GameObject MuzzleFlash;
     [SerializeField] GameObject Bullet;
     [SerializeField] GameObject BloodFX;
-
+    [SerializeField] EnemyAiStateManager aimanager;
     [SerializeField] AudioClip SingleShoot;
     StarterAssetsInputs _input;
 
@@ -45,8 +46,7 @@ public class PlayerShootingManager : MonoBehaviour
     {
         var(direction, target, targetname, hitNormal) = GetDirection();
         GameObject bullet = Instantiate(Bullet, BulletPos.position, BulletPos.rotation);
-        Rigidbody rb = bullet.GetComponent<Rigidbody>();
-        if (rb != null) 
+        if (bullet.TryGetComponent<Rigidbody>(out var rb)) 
         {
             rb.AddForce(direction * BulletSpeed, ForceMode.VelocityChange);
         }
@@ -54,8 +54,14 @@ public class PlayerShootingManager : MonoBehaviour
         {
             Debug.Log($"Target Name:[{targetname}]");
             Instantiate(BloodFX, target, Quaternion.LookRotation(hitNormal));
+            aimanager.SwitchState(aimanager.OnShootState);
+
+            SaveScript.EnemyHealth--;
+            if(SaveScript.EnemyHealth==0)
+            {
+                aimanager.SwitchState(aimanager.DeathState);
+            }
         }
-        //Instantiate(BloodFX, target, Quaternion.LookRotation(hitNormal));
 
     }
 
