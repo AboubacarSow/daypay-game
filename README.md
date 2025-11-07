@@ -1,5 +1,8 @@
 <!-- PROJECT SHIELDS -->
 [![Contributors][contributors-shield]][contributors-url]
+[![Forks](https://img.shields.io/badge/Forks-1-blue?style=for-the-badge)](https://github.com/AboubacarSow/daypay-game/network/members)
+[![Stars](https://img.shields.io/badge/Stars-2-yellow?style=for-the-badge)](https://github.com/AboubacarSow/daypay-game/stargazers)
+
 
 <!-- BADGE LINKS -->
 [contributors-shield]: https://img.shields.io/github/contributors/AboubacarSow/daypay-game.svg?style=for-the-badge
@@ -16,6 +19,11 @@ Oyuncumuz görevleri tamamlar, güvenlik sistemlerini aşar ve polis müdahalesi
 💻 **Motor:** Unity 2022.3 LTS  
 
 ---
+# Sistem Geliştirme Şemamız
+[![ff}](https://i.hizliresim.com/1hss5wd.jpeg)](https://hizliresim.com/1hss5wd)
+
+---
+
 # Oyun Mekanikleri Blog Diyagramı
 
 ```mermaid
@@ -45,10 +53,26 @@ graph TD;
 4. Görev sistemi bunu değerlendirir ve UI’ye bilgi gönderir.
 
 5. Oyun sonunda ses ve puanlama sistemleri devreye girer.
+---
+
 
 ## 🧩 Proje Özeti
 
 > Gerçek zamanlı strateji, aksiyon ve görev tamamlama unsurlarını birleştiren **Day Pay**, oyunculara aksiyon ve hızlı refleksleri bir arada kullanabilecekleri dinamik bir deneyim sunar.
+
+---
+## 🎨 Tasarlanan Sayfalar / Ekranlar
+
+1. **Ana Menü (Main Menu):**
+   - Oyunun başlangıç ekranıdır. “Play”,"Options",“Help”, "Quit” butonlarını içerir.
+2. **Oyun İçi Ses(Voice)**
+   - Oyuncu koşarken,ateş ederken ve npc polislerimiz koşarken akisyon yaparken ses dosyaları yapılmıştır.
+3. **Oyun İçi UI (HUD):**
+   - Health, Ammo ve Score göstergeleri bulunur.
+4. **Duraklatma Menüsü (Pause Menu):**
+   - "Esc" Tuşuna basarak oyuncunun oyunu durdurup ayarlara,çıkışa ve devam etme erişmini sağlar.
+5. **Soygun Animasyonu**
+   - Kasanın yanına geldiğimiz zaman e tuşuna basılı tutunuz yazısı çıkıp soygunu gerçekleştirdikten sonra oyunu bitirmek adına kırmızı noktaya gitme komutu veriliyor.
 
 ---
 
@@ -67,7 +91,7 @@ graph TD;
 
 | Bileşen | Açıklama |
 |----------|-----------|
-| **Oyun Motoru** | Unity 2022.3 LTS |
+| **Oyun Motoru** | Unity 2022.3 LTS 6000.0.58f2 |
 | **Programlama Dili** | C# |
 | **Modelleme Araçları** | Mixamo, Unity Asset Store |
 | **Versiyon Kontrol** | Git & GitHub |
@@ -85,41 +109,6 @@ graph TD;
    - Görev sistemi ve skor mekanikleri eklendi.  
 4. **UI/UX:** Menü, görev ekranı ve sağlık göstergeleri tasarlandı.  
 5. **Test & Optimizasyon:**  Oyun içi hata (Harita,karakter,teleport) düzeltmeleri yapıldı.  
-
----
-
-### 🤖 NavMesh AI Kurulumu
-
-### Adım 1: NavMesh Surface Ekleme
-1. Hierarchy'de **BankFloor (Plane)** objesini seçin
-2. Inspector → **Add Component** butonuna tıklayın
-3. Arama kutusuna **"NavMesh"** yazın
-4. **"NavMesh Surface"** component'ini seçin
-
-### Adım 2: Component Ayarları
-NavMesh Surface component'inde şu ayarları yapın:
-- **Agent Type:** Humanoid
-- **Collect Objects:** Volume (varsayılan)
-- **Include Layers:** Everything (varsayılan)
-
-### Adım 3: Bake İşlemi
-1. NavMesh Surface component'inde **"Bake"** butonuna tıklayın
-2. Console'da warning'ler gelebilir (normal)
-3. Scene view'da zemin **mavi renge** dönmelidir ✅
-
-> **Not:** Mavi alan, AI karakterlerin hareket edebileceği yürünebilir bölgeleri gösterir.
-
----
-
-##  Ekip Üyeleri
-1. **🎬 Ön Tasarım:** Hikaye, görev yapısı ve karakter rolleri planlandı.  
-2. **🧍‍♂️ Modelleme:** Mixamo ve Asset Store kullanılarak çevre & karakterler oluşturuldu.  
-3. **💻 Programlama:**  
-   - Karakter hareketi ve kamera kontrolleri geliştirildi  
-   - NavMesh AI düşman davranışları yazıldı  
-   - Görev ve skor sistemi kuruldu  
-4. **🎨 UI/UX:** Menü, görev ekranı ve sağlık göstergeleri tasarlandı  
-5. **🧩 Test & Optimizasyon:** Harita, teleport ve fizik hataları giderildi  
 
 ---
 
@@ -167,6 +156,7 @@ Benzer projeler incelendi:
 
 4. Play tuşuna bas ve oyna
 
+---
 
 ## 👥 Ekip Üyeleri
 
@@ -184,7 +174,8 @@ Benzer projeler incelendi:
 - [x] Finite State Machine(FSM) kullanıldı.
 - [x] NavMesh kullanılarak yol bulma(Pathfinding) isteri yerine getirildi.
 - [x] Oyun platformu olarak PC kullanılmıştır oyunumuz bilgisayar için uyumludur.
- 
+
+ ---
 
 # ⭐ Eğer bu projeyi beğendiysen, bir star bırakmayı unutma!
 
