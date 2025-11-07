@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class CopBaton : MonoBehaviour
 {
-    [SerializeField] int DamageAttack;
+    int _damageAttack=1;
     [SerializeField] AudioClip SingleAttack;
     AudioSource playerAudio;
     private bool hasDealtDamage = false;
@@ -14,8 +14,7 @@ public class CopBaton : MonoBehaviour
     {
         if (other.gameObject.CompareTag("Player") && !hasDealtDamage)
         {
-            SaveScript.Health-=DamageAttack;
-            //other.transform.gameObject.SendMessage("GetHitted");
+            SaveScript.Health-=_damageAttack;
             hasDealtDamage=true;
         }
     }

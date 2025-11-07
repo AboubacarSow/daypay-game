@@ -13,6 +13,7 @@ namespace PoliceCharacter.FSM.States
             stateManager.StartCoroutine(stateManager.HandleDeathCoroutine());
             stateManager.DeathSound();
             stateManager.DestroyEnemy(_deathduration);
+            SaveScript.Score += 6;
         }
 
         public override void ExitState(EnemyAiStateManager stateManager)

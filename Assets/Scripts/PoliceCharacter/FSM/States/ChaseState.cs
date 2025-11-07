@@ -8,7 +8,7 @@ namespace PoliceCharacter.FSM.States
             stateManager.Agent.enabled = true;
             stateManager.Agent.SetDestination(stateManager.Player.position);
             stateManager.Animator.CrossFade("Chase", 0.1f);
-
+            stateManager.isChaseStarted = true; 
         }
 
         public override void ExitState(EnemyAiStateManager stateManager)
