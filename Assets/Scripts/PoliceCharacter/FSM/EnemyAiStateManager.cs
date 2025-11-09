@@ -61,8 +61,9 @@ namespace PoliceCharacter.FSM
            Agent = GetComponent<NavMeshAgent>();
            NavObstacle = GetComponent<NavMeshObstacle>();
            controller= GetComponent<CharacterController>();
-            _deathaudio= GetComponent<AudioSource>();
-            NavObstacle.enabled = false;
+           controller.enabled = false;
+           _deathaudio = GetComponent<AudioSource>();
+           NavObstacle.enabled = false;
            CurrentState = IdleState;
            SwitchState(CurrentState);
            _currentpatrolpoints= 0;
