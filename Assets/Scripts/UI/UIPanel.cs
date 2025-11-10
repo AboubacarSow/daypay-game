@@ -7,6 +7,7 @@ public class UIPanel : MonoBehaviour
     [SerializeField] TextMeshProUGUI Health;
     [SerializeField] TextMeshProUGUI Ammo;
     [SerializeField] TextMeshProUGUI Score;
+    [SerializeField] TextMeshProUGUI HighScore;
     void Start()
     {
 
@@ -16,6 +17,7 @@ public class UIPanel : MonoBehaviour
     {
         Health.text = SaveScript.Health.ToString();
         Ammo.text =(SaveScript.AmmoAmt>0 ?SaveScript.AmmoAmt.ToString(): "0");
+        Score.text = SaveScript.Score.ToString();
         Score.text = SaveScript.Score.ToString();
     }
 }

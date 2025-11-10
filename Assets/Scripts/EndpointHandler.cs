@@ -1,16 +1,24 @@
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 public class EndpointHandler : MonoBehaviour
 {
-    [SerializeField] private GameManager gameManager;
+    [SerializeField] GameObject _gameOverMenu;
 
+    private void Start()
+    {
+        _gameOverMenu.SetActive(false);
+    }
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") && gameManager is not null)
+        var enemies = FindObjectsByType<NavMeshAgent>
+            (FindObjectsInactive.Exclude,
+            FindObjectsSortMode.None);
+        var iscompleted = enemies.Length == 0 && other.CompareTag("Player");
+        if (iscompleted)
         {
-
-            gameManager.PortalEntered();
+            _gameOverMenu.SetActive(true);
         } 
     }
 }
