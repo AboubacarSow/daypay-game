@@ -8,6 +8,8 @@ TagManager:
   - PlayerSpawn
   - Stone
   - EnemyAi
+  - MedicalKit
+  - AmmoPick
   layers:
   - Default
   - TransparentFX

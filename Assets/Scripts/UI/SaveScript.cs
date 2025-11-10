@@ -6,16 +6,24 @@ public class SaveScript : MonoBehaviour
     public static int Health;
     public static float Score;
     public static float EnemyHealth;
+    public static bool isPlayerDead = false;
+    [SerializeField] GameObject _deathpanel;
     void Start()
     {
-        Health = 500;
-        AmmoAmt = 1000f;
+        Health = 5;
+        AmmoAmt = 10f;
         Score = 0f;
         EnemyHealth = 3;
     }
-
-    void Update()
+    private void Update()
     {
-        
+        if (Health <= 0)
+        {
+            //Time.timeScale = 0f;
+            isPlayerDead=true;
+            _deathpanel.SetActive(true);
+        }
     }
+
+
 }

@@ -15,7 +15,7 @@ public class UIPanel : MonoBehaviour
     void Update()
     {
         Health.text = SaveScript.Health.ToString();
-        Ammo.text = SaveScript.AmmoAmt.ToString();
+        Ammo.text =(SaveScript.AmmoAmt>0 ?SaveScript.AmmoAmt.ToString(): "0");
         Score.text = SaveScript.Score.ToString();
     }
 }

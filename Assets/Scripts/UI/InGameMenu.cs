@@ -3,25 +3,20 @@ using TMPro.Examples;
 using UnityEngine.SceneManagement;
 
 
-public class PauseMenu : MonoBehaviour
+public class InGameMenu : MonoBehaviour
 {
     public static bool GameIsPaused = false;
     public GameObject InGameMenuUI;
     private CameraController cameraScript;
-    public GameObject gameOverMenu;
 
     void Start()
     {
         cameraScript = Camera.main.GetComponent<CameraController>();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        if (SaveScript.Health <= 0)
-        {
-            TriggerGameOver();
-        }
+       
         
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -36,17 +31,7 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    void TriggerGameOver()
-    {
-        if (gameOverMenu.activeSelf) return;
-
-        Time.timeScale = 0f;
-
-        gameOverMenu.SetActive(true);
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-    }
+    
 
     public void Resume()
     {
@@ -76,8 +61,9 @@ public class PauseMenu : MonoBehaviour
     }
     public void RestartLevel()
     {
-        Scene currentScene = SceneManager.GetActiveScene();
-        SceneManager.LoadScene(currentScene.name);
+        Time.timeScale = 1f;
+        //Scene currentScene = SceneManager.GetActiveScene();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex,LoadSceneMode.Single);
     }
 
     public void LoadMainMenu()
@@ -87,7 +73,10 @@ public class PauseMenu : MonoBehaviour
 
     public void QuitGame()
     {
-        Debug.Log("Quit Game");
-        Application.Quit();
+        #if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+        #else
+            Application.Quit();
+        #endif
     }
 }

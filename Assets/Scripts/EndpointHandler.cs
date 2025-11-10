@@ -7,16 +7,10 @@ public class EndpointHandler : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (other.CompareTag("Player") && gameManager is not null)
+        {
 
-        // Sadece sahne geçişini tetikle; konumlandırmayı GameManager yapacak.
-        if (gameManager != null)
-        {
             gameManager.PortalEntered();
-        }
-        else
-        {
-            Debug.LogError("GameManager not found in the scene.");
-        }
+        } 
     }
 }

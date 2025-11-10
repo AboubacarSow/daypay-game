@@ -20,6 +20,8 @@ public class AimStateManager : MonoBehaviour
 
     [SerializeField]LayerMask AimMask;
 
+    [SerializeField] GameObject HealthMsg;
+
 
     [SerializeField][System.Obsolete] CinemachineVirtualCamera Camera;
 
@@ -42,6 +44,7 @@ public class AimStateManager : MonoBehaviour
         HasAnimator = TryGetComponent(out Animator);
         AssignAnimationIDs();
         bloodEffect.SetActive(false);
+        HealthMsg.SetActive(false);
         SwitchState(HipState);
     }
 
@@ -64,6 +67,10 @@ public class AimStateManager : MonoBehaviour
         Camera.m_Lens.FieldOfView = Mathf
                 .Lerp(Camera.m_Lens.FieldOfView, CurrentFOV, FOVSmoothSpeed * Time.deltaTime);
         CurrentState.UpdateState(this);
+        if (SaveScript.Health > 5)
+        {
+            HealthMsg.SetActive(false);
+        }
     }
 
     
@@ -90,6 +97,12 @@ public class AimStateManager : MonoBehaviour
         bloodEffect.SetActive(true);
         Animator.SetLayerWeight(3, 1);
         Animator.SetTrigger("isHitted");
+        SaveScript.Health--;
+        if(SaveScript.Health < 5)
+        {
+            HealthMsg.SetActive(true);
+        }
+        if (SaveScript.Health < 0) SaveScript.Health = 0;
     }
     public void DistroyBlood()
     {

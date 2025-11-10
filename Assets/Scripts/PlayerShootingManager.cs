@@ -10,6 +10,7 @@ public class PlayerShootingManager : MonoBehaviour
     [SerializeField] GameObject MuzzleFlash;
     [SerializeField] GameObject Bullet;
     [SerializeField] GameObject BloodFX;
+    [SerializeField] GameObject AmmoMsg;
     [SerializeField] EnemyAiStateManager aimanager;
     [SerializeField] AudioClip SingleShoot;
     StarterAssetsInputs _input;
@@ -26,17 +27,35 @@ public class PlayerShootingManager : MonoBehaviour
         _input =GetComponent<StarterAssetsInputs>();
 
         playerAudio = GetComponent<AudioSource>();
+        AmmoMsg.SetActive(false);
     }
     // Update is called once per frame
     void Update()
     {
         if(_input.aim && _input.shoot)
         {
-            playerAudio.clip = SingleShoot;
-            playerAudio.Play();
-            Instantiate(MuzzleFlash,MuzzleSpawn.position,MuzzleSpawn.rotation);
-            SaveScript.AmmoAmt--;
-            Fire();   
+            if(SaveScript.AmmoAmt == 0)
+            {
+                if(SaveScript.Score>0)
+                {
+                    SaveScript.AmmoAmt = 3 * SaveScript.Score;
+                    SaveScript.Score = 0;
+                }
+                else
+                {
+                    AmmoMsg.SetActive(true);
+                }
+            }
+            if (SaveScript.AmmoAmt > 0)
+            {
+                AmmoMsg.SetActive(false);
+                playerAudio.clip = SingleShoot;
+                playerAudio.Play();
+                Instantiate(MuzzleFlash,MuzzleSpawn.position,MuzzleSpawn.rotation);
+                Fire();   
+                SaveScript.AmmoAmt-=1;
+                if (SaveScript.AmmoAmt < 0) SaveScript.AmmoAmt = 0;
+            }
         }
     }
 

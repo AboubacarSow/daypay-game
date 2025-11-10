@@ -4,6 +4,7 @@ public class RobberyState : RobberyBaseState
     public override void EnterState(RobberyStateManager robManager)
     {
         robManager.Animator.SetBool(robManager.RobId, robManager.Input.rob);
+        SaveScript.Score += 300;
         Debug.Log("You're pressing the [E] keyword");
     }
 

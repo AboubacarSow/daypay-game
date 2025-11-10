@@ -73,15 +73,20 @@ namespace PoliceCharacter.FSM
 
         void Update()
         {
-            if (!isDeath)
+            if (!SaveScript.isPlayerDead)
             {
-                distanceToPlayer= Vector3.Distance(Player.position,transform.position);
-                CurrentState.UpdateState(this);
-            }
-            else if(isDeath && !deathHandled)
-            {
-                StartCoroutine(HandleDeathCoroutine());
-                deathHandled = true;
+                if (!isDeath)
+                {
+                    if (Player == null) return;
+
+                    distanceToPlayer= Vector3.Distance(Player.position,transform.position);
+                    CurrentState.UpdateState(this);
+                }
+                else if(isDeath && !deathHandled)
+                {
+                    StartCoroutine(HandleDeathCoroutine());
+                    deathHandled = true;
+                }
             }
         }
       
