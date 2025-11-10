@@ -8,7 +8,7 @@ public class SpawnEnemyAI : MonoBehaviour
     [SerializeField] GameObject EnemyAI;
     [SerializeField] Transform SpawnPos;
     bool canSpawn=true;
-    int _maxEnemyAI = 5;
+    int _maxEnemyAI = 6;
     int _counter = 0;
     // Update is called once per frame
     void Update()

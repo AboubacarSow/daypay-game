@@ -86,7 +86,7 @@ namespace PoliceCharacter.FSM
                 {
                     StartCoroutine(HandleDeathCoroutine());
                     deathHandled = true;
-                }
+                } 
             }
         }
       

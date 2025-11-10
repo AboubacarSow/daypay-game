@@ -13,7 +13,7 @@ public class IdleRobberyState : RobberyBaseState
 
     public override void UpdateState(RobberyStateManager robManager)
     {
-        if (robManager.Input.rob)
+        if (robManager.Input.rob && SupermarketBox.CanRob)
         {
             robManager.SwichtState(robManager.RobberyState);
         }

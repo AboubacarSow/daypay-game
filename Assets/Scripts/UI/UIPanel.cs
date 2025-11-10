@@ -18,6 +18,6 @@ public class UIPanel : MonoBehaviour
         Health.text = SaveScript.Health.ToString();
         Ammo.text =(SaveScript.AmmoAmt>0 ?SaveScript.AmmoAmt.ToString(): "0");
         Score.text = SaveScript.Score.ToString();
-        Score.text = SaveScript.Score.ToString();
+        HighScore.text = SaveScript.Score.ToString();
     }
 }

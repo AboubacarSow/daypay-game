@@ -32,6 +32,7 @@ namespace PoliceCharacter.FSM.States
                 stateManager.MoveToNextPatrolPoints();
                 return;
             }
+           
         }
 
     }

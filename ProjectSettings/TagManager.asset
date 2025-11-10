@@ -10,6 +10,7 @@ TagManager:
   - EnemyAi
   - MedicalKit
   - AmmoPick
+  - RobberyZone
   layers:
   - Default
   - TransparentFX

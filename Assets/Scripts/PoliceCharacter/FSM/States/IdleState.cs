@@ -35,6 +35,7 @@ namespace PoliceCharacter.FSM.States
                 stateManager.SwitchState(stateManager.ChaseState);
                 return;
             }
+          
         }
 
     }

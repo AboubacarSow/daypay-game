@@ -6,7 +6,7 @@ public class RobberyStateManager : MonoBehaviour
     [HideInInspector] public Animator Animator;
 
     [HideInInspector] public int RobId;
-
+    [HideInInspector] public bool isRobbed=false;
 
 
 

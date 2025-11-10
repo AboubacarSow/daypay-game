@@ -11,7 +11,7 @@ namespace PoliceCharacter.FSM.States
         public override void EnterState(EnemyAiStateManager stateManager)
         {
             stateManager.Agent.enabled = false;
-            stateManager.Animator.CrossFade("Attack", 0.3f);
+            stateManager.Animator.CrossFade("Attack", 0.5f);
             stateManager.transform.LookAt(stateManager.LookAt);
             stateManager.NavObstacle.enabled = true;
             stateManager.StartCoroutine(stateManager.HandleDeathCoroutine());
