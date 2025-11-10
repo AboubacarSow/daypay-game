@@ -11,6 +11,7 @@ TagManager:
   - MedicalKit
   - AmmoPick
   - RobberyZone
+  - ChaseStartTime
   layers:
   - Default
   - TransparentFX
