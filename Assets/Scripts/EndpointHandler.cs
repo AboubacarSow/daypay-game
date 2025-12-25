@@ -1,22 +1,24 @@
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 public class EndpointHandler : MonoBehaviour
 {
-    [SerializeField] private GameManager gameManager;
+    [SerializeField] GameObject _gameOverMenu;
 
+    private void Start()
+    {
+        _gameOverMenu.SetActive(false);
+    }
     void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
-
-        // Sadece sahne geçişini tetikle; konumlandırmayı GameManager yapacak.
-        if (gameManager != null)
+        var enemies = FindObjectsByType<NavMeshAgent>
+            (FindObjectsInactive.Exclude,
+            FindObjectsSortMode.None);
+        var iscompleted = enemies.Length == 0 && other.CompareTag("Player");
+        if (iscompleted)
         {
-            gameManager.PortalEntered();
-        }
-        else
-        {
-            Debug.LogError("GameManager not found in the scene.");
-        }
+            _gameOverMenu.SetActive(true);
+        } 
     }
 }

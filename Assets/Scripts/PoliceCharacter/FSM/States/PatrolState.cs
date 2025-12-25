@@ -11,7 +11,6 @@ namespace PoliceCharacter.FSM.States
             stateManager.Agent.enabled = true;
             stateManager.Animator.CrossFade("Patrol", 0.1f);
             stateManager.MoveToNextPatrolPoints();
-            Debug.Log("We hit Patrol state");
         }
 
         public override void ExitState(EnemyAiStateManager stateManager)
@@ -33,13 +32,7 @@ namespace PoliceCharacter.FSM.States
                 stateManager.MoveToNextPatrolPoints();
                 return;
             }
-            //float distanceToPlayer = Vector3.Distance(stateManager.transform.position, stateManager.Player.position);
-
-            //if (distanceToPlayer< stateManager.AttackRange)
-            //{
-            //    stateManager.SwitchState(stateManager.AttackState);
-            //    return;
-            //}
+           
         }
 
     }

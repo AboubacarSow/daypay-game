@@ -9,6 +9,7 @@ public class Teleport : MonoBehaviour
 
     [SerializeField, Tooltip("Çarpışan nesnenin beklenen Tag'i")]
     private string playerTag = "Player";
+    
 
     private void Reset()
     {
@@ -56,6 +57,11 @@ public class Teleport : MonoBehaviour
         if (cc != null) cc.enabled = false;
 
         other.transform.SetPositionAndRotation(destination.position, destination.rotation);
+
+        if (gameObject.tag == "ChaseStartTime")
+        {
+            SupermarketBox.IsRobbed=true;
+        }
 
         if (cc != null) cc.enabled = true;
     }

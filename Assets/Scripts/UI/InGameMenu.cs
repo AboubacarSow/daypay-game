@@ -3,10 +3,10 @@ using TMPro.Examples;
 using UnityEngine.SceneManagement;
 
 
-public class PauseMenu : MonoBehaviour
+public class InGameMenu : MonoBehaviour
 {
     public static bool GameIsPaused = false;
-    public GameObject pauseMenuUI;
+    public GameObject InGameMenuUI;
     private CameraController cameraScript;
 
     void Start()
@@ -14,9 +14,10 @@ public class PauseMenu : MonoBehaviour
         cameraScript = Camera.main.GetComponent<CameraController>();
     }
 
-    // Update is called once per frame
     void Update()
     {
+       
+        
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (GameIsPaused)
@@ -30,6 +31,8 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
+    
+
     public void Resume()
     {
         Cursor.lockState = CursorLockMode.Locked;
@@ -37,7 +40,7 @@ public class PauseMenu : MonoBehaviour
         if (cameraScript != null) cameraScript.enabled = true;
 
         Time.timeScale = 1f;
-        pauseMenuUI.SetActive(false);
+        InGameMenuUI.SetActive(false);
         GameIsPaused = false;
     }
 
@@ -48,7 +51,7 @@ public class PauseMenu : MonoBehaviour
         if (cameraScript != null) cameraScript.enabled = false;
 
         Time.timeScale = 0f;
-        pauseMenuUI.SetActive(true);
+        InGameMenuUI.SetActive(true);
         GameIsPaused = true;
     }
 
@@ -58,8 +61,9 @@ public class PauseMenu : MonoBehaviour
     }
     public void RestartLevel()
     {
-        Scene currentScene = SceneManager.GetActiveScene();
-        SceneManager.LoadScene(currentScene.name);
+        Time.timeScale = 1f;
+        //Scene currentScene = SceneManager.GetActiveScene();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex,LoadSceneMode.Single);
     }
 
     public void LoadMainMenu()
@@ -69,7 +73,10 @@ public class PauseMenu : MonoBehaviour
 
     public void QuitGame()
     {
-        Debug.Log("Quit Game");
-        Application.Quit();
+        #if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+        #else
+            Application.Quit();
+        #endif
     }
 }

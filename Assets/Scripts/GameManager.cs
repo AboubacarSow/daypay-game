@@ -21,12 +21,11 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        DontDestroyOnLoad(gameObject);
+       // DontDestroyOnLoad(gameObject);
     }
 
     public void LoadScene(string sceneName)
     {
-        // Önce abone ol, sonra yükle (event kaçmasın)
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.LoadScene(sceneName);
@@ -69,12 +68,10 @@ public class GameManager : MonoBehaviour
             _player = FindFirstObjectByType<SpinnerPlayer>();
         if (_player == null) return;
 
-        // 1) Önce sahneye özel ad: "<SceneName>_PlayerStart" (örn: "Level2_PlayerStart")
         var scene = SceneManager.GetActiveScene();
         string sceneSpecific = scene.name + "_PlayerStart";
         GameObject chosen = GameObject.Find(sceneSpecific);
 
-        // 2) Yoksa o sahnedeki tüm "PlayerStart" adaylarını topla (sadece aktif sahnede)
         if (chosen == null)
         {
             var all = Resources.FindObjectsOfTypeAll<Transform>()
@@ -91,7 +88,6 @@ public class GameManager : MonoBehaviour
             }
             else if (all.Count > 1)
             {
-                // Deterministik seçim: tam hiyerarşi yoluna göre sırala ve ilkini seç
                 chosen = all
                     .OrderBy(go => GetHierarchyPath(go.transform))
                     .First();
