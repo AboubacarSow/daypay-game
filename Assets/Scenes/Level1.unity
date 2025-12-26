@@ -11676,6 +11676,7 @@ GameObject:
   - component: {fileID: 2074614298}
   - component: {fileID: 2074614300}
   - component: {fileID: 2074614299}
+  - component: {fileID: 2074614301}
   m_Layer: 5
   m_Name: Finish Panel
   m_TagString: Untagged
@@ -11746,6 +11747,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2074614297}
   m_CullTransparentMesh: 1
+--- !u!114 &2074614301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2074614297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 468a70cda8c8367448bed03ae961be88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  HighScore: {fileID: 1790660929}
 --- !u!1 &2122017404
 GameObject:
   m_ObjectHideFlags: 0
@@ -11886,7 +11900,6 @@ MonoBehaviour:
   Health: {fileID: 1380256823}
   Ammo: {fileID: 128361238}
   Score: {fileID: 429872774}
-  HighScore: {fileID: 1790660929}
 --- !u!114 &2122017411
 MonoBehaviour:
   m_ObjectHideFlags: 0
